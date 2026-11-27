@@ -50,10 +50,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManager
   moveSetSO: {fileID: 11400000, guid: 0fef3c80fa41e8e49a9cb3b36f9bc920, type: 2}
-  players:
+  playerSpawnPoints:
   - {fileID: 0}
   - {fileID: 0}
-  playerColors:
+  <Players>k__BackingField:
+  - {fileID: 0}
+  - {fileID: 0}
+  <PlayerColors>k__BackingField:
   - {r: 1, g: 0.40784314, b: 0.3372549, a: 1}
   - {r: 0.32941177, g: 0.75686276, b: 1, a: 1}
   logInputDeviceChanges: 0
@@ -102,6 +105,7 @@ MonoBehaviour:
       m_Interactions: 
       m_SingletonActionBindings: []
       m_Flags: 0
+      m_Priority: 0
     m_Reference: {fileID: 7203224188655383399, guid: 55b1832b565223b4f95b8569d55ed7cb,
       type: 3}
   m_PlayerPrefab: {fileID: 4416558047975907525, guid: e50e7907cc0ddc349bb798d111c818f5,
@@ -137,6 +141,10 @@ MonoBehaviour:
   - 350
   fighterSlotToFighterId: 00000000ffffffff01000000
   animationLerp: 12
+  assignControllerTipObj: {fileID: 0}
+  startMatchTip1Obj: {fileID: 0}
+  startMatchTip2Obj: {fileID: 0}
+  reconnectControllerTipObj: {fileID: 0}
 --- !u!114 &3131196938505597103
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -149,7 +157,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f280c35168ef83b4684a6832a0dd742d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MatchManager
-  gamePaused: 0
+  <GameState>k__BackingField: 0
+  <IsGamePaused>k__BackingField: 0
+  IsMatchRestarting: 0
 --- !u!114 &2927089515979286600
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -166,6 +176,7 @@ MonoBehaviour:
   cameraPosLerpSpeed: 4
   cameraRotLerpSpeed: 2.5
   maxPlayerSpacing: 6
+  minPlayerSpacing: 0.5
   arenaRadius: 10
   drawCameraGizmos: 1
 --- !u!114 &175857497043824878
@@ -180,7 +191,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad311cf720d730843a4a256c74bd44db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSpacingManager
-  maxPushRange: 0.8
+  maxPushRange: 0.7
   moveDirImpact: 0.1
   pushStrengthMultiplier: 0.05
-  drawPushSphereGizmos: 1
+  drawPushSphereGizmos: 0
