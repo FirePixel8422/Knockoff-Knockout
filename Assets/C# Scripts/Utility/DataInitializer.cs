@@ -1,6 +1,4 @@
-﻿using Fire_Pixel.Utility;
-using UnityEngine;
-
+﻿using UnityEngine;
 
 /// <summary>
 /// MB class responsible for loading SO data into GameRules, for quick static acces to those rules from anywhere.
@@ -12,11 +10,6 @@ public class DataInitializer : MonoBehaviour
 
     private void Awake()
     {
-        GameRules.SetGameRules(combatSettingsSO.GetValue());
-
-        CallbackScheduler.RegisterApplicationQuitCallback(() =>
-        {
-            GameRules.Reset();
-        });
+        GameRules.SetGameRules(combatSettingsSO.Value);
     }
 }

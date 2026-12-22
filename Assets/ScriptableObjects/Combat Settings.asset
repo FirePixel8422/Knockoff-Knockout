@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2cf2ffb60d47cb43adc4803ee655188, type: 3}
   m_Name: Combat Settings
   m_EditorClassIdentifier: Assembly-CSharp::CombatSettingsSO
-  value:
+  <Value>k__BackingField:
     Fighter:
       StartHealth: 200
       PushingSpeed: 2.25
@@ -24,7 +24,7 @@ MonoBehaviour:
       Startup: 14
       Recovery: 15
       DurationCurve:
-        curve:
+        _curve:
           serializedVersion: 2
           m_Curve:
           - serializedVersion: 3
@@ -48,19 +48,72 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        sampleCount: 50
+        _sampleCount: 50
+        _bakedCurve:
+        - 0
+        - 0.0012263688
+        - 0.0048379856
+        - 0.010733617
+        - 0.018812027
+        - 0.028971981
+        - 0.041112248
+        - 0.05513159
+        - 0.07092877
+        - 0.08840256
+        - 0.10745173
+        - 0.12797502
+        - 0.14987123
+        - 0.17303908
+        - 0.1973774
+        - 0.2227849
+        - 0.24916038
+        - 0.27640256
+        - 0.30441025
+        - 0.33308223
+        - 0.36231723
+        - 0.392014
+        - 0.4220713
+        - 0.45238802
+        - 0.48286274
+        - 0.51339436
+        - 0.5438816
+        - 0.57422316
+        - 0.604318
+        - 0.63406473
+        - 0.663362
+        - 0.69210887
+        - 0.7202039
+        - 0.74754584
+        - 0.77403367
+        - 0.7995659
+        - 0.8240414
+        - 0.8473591
+        - 0.8694175
+        - 0.8901154
+        - 0.90935177
+        - 0.9270252
+        - 0.94303447
+        - 0.9572783
+        - 0.96965563
+        - 0.98006517
+        - 0.9884056
+        - 0.9945757
+        - 0.99847424
+        - 1
+        _minTime: 0
+        _maxTime: 1
       SideStepPower: 1.25
       ForwardPower: 0.4
       DistanceRange:
-        min: 0.75
-        max: 4.5
+        Min: 0.75
+        Max: 4.5
       MaxDistancePowerMultiplier: 0.6
     Dash:
       Duration: 6
       Startup: 8
       Recovery: 10
       Curve:
-        curve:
+        _curve:
           serializedVersion: 2
           m_Curve:
           - serializedVersion: 3
@@ -93,7 +146,60 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        sampleCount: 50
+        _sampleCount: 50
+        _bakedCurve:
+        - 0
+        - 0.0019247275
+        - 0.0075974735
+        - 0.016866088
+        - 0.029578412
+        - 0.0455823
+        - 0.064725585
+        - 0.08685614
+        - 0.11182176
+        - 0.13947035
+        - 0.16964974
+        - 0.20220774
+        - 0.23699225
+        - 0.27385107
+        - 0.31263214
+        - 0.35318315
+        - 0.39535204
+        - 0.43898666
+        - 0.48264924
+        - 0.52407247
+        - 0.56327456
+        - 0.6003145
+        - 0.63525164
+        - 0.66814524
+        - 0.6990543
+        - 0.7280382
+        - 0.755156
+        - 0.7804669
+        - 0.8040304
+        - 0.8259053
+        - 0.846151
+        - 0.8648266
+        - 0.8819914
+        - 0.8977046
+        - 0.91202545
+        - 0.92501295
+        - 0.9367264
+        - 0.94722503
+        - 0.956568
+        - 0.9648146
+        - 0.9720239
+        - 0.9782552
+        - 0.9835676
+        - 0.9880204
+        - 0.99167275
+        - 0.99458396
+        - 0.996813
+        - 0.9984193
+        - 0.9994618
+        - 1
+        _minTime: 0
+        _maxTime: 1
       BackDashPower: 0.85
       ForwardDashPower: 1.2
     MaxAttackRealignmentDeg: 40

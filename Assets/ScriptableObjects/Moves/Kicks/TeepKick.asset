@@ -41,62 +41,68 @@ MonoBehaviour:
       CounterStun: 30
     Lunge:
       Curve:
-        curve:
+        _curve:
           serializedVersion: 2
           m_Curve:
           - serializedVersion: 3
             time: 0
             value: 0
-            inSlope: -0.0006721981
-            outSlope: -0.0006721981
+            inSlope: 0
+            outSlope: 1
             tangentMode: 0
             weightedMode: 0
-            inWeight: 0.9923954
-            outWeight: 0.33333334
+            inWeight: 0
+            outWeight: 0
           - serializedVersion: 3
             time: 1
             value: 1
-            inSlope: 0.000036617694
-            outSlope: 0.000036617694
+            inSlope: 1
+            outSlope: 0
             tangentMode: 0
             weightedMode: 0
-            inWeight: 0.3231937
-            outWeight: 0.9994418
+            inWeight: 0
+            outWeight: 0
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        sampleCount: 50
+        _sampleCount: 50
+        _bakedCurve: []
+        _minTime: 0
+        _maxTime: 0
       Window:
         x: 2
         y: 8
-      Power: 0.5
+      TotalLunge: 0
     Homing:
       Curve:
-        curve:
+        _curve:
           serializedVersion: 2
           m_Curve:
           - serializedVersion: 3
             time: 0
             value: 0
-            inSlope: -0.0006721981
-            outSlope: -0.0006721981
+            inSlope: 0
+            outSlope: 1
             tangentMode: 0
             weightedMode: 0
-            inWeight: 0.9923954
-            outWeight: 0.33333334
+            inWeight: 0
+            outWeight: 0
           - serializedVersion: 3
             time: 1
             value: 1
-            inSlope: 0.000036617694
-            outSlope: 0.000036617694
+            inSlope: 1
+            outSlope: 0
             tangentMode: 0
             weightedMode: 0
-            inWeight: 0.3231937
-            outWeight: 0.9994418
+            inWeight: 0
+            outWeight: 0
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-        sampleCount: 50
+        _sampleCount: 50
+        _bakedCurve: []
+        _minTime: 0
+        _maxTime: 0
       Window:
         x: 0
         y: 0
