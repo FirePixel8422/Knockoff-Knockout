@@ -33,7 +33,6 @@ public class PlayerMovementHandler
     private MovementState currentActionType;
     private bool isActionCanceled;
 
-    private StateSequence<MovementState> sideStepSequence;
     private StateSequence<MovementState> dashSequence;
 
 
@@ -62,11 +61,6 @@ public class PlayerMovementHandler
         maxAttackRealignmentDeg = GameRules.CombatSettings.MaxAttackRealignmentDeg;
 
         sequenceTimeline = new ActionSequenceTimeline<MovementState>(new((MovementState.Idle, 0)));
-
-        sideStepSequence = new StateSequence<MovementState>(
-            (MovementState.SideSteppingDown, sideStepSettings.Startup),
-            (MovementState.Recovery, sideStepSettings.Recovery),
-            (MovementState.Idle, 0));
 
         dashSequence = new StateSequence<MovementState>(
             (MovementState.DashingBack, dashSettings.Startup),
@@ -114,11 +108,6 @@ public class PlayerMovementHandler
         {
             UpdateDashSequence(elapsedSequenceTicks);
         }
-        else if (currentActionType == MovementState.SideSteppingDown ||
-            currentActionType == MovementState.SideSteppingUp)
-        {
-            UpdateSideStepSequence(elapsedSequenceTicks);
-        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -135,40 +124,6 @@ public class PlayerMovementHandler
         float dashForce = dashSettings.Curve.EvaluateDelta(tPrev, t);
 
         AddForwardForce(dashForce * (isDashForward ? dashSettings.ForwardDashPower : -dashSettings.BackDashPower));
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void UpdateSideStepSequence(int elapsedSequenceTicks)
-    {
-        // If sequence elapsedTicks are outside of the dash window, return.
-        if (elapsedSequenceTicks > sideStepSettings.Duration) return;
-
-        bool isSideStepUp = currentActionType == MovementState.SideSteppingUp;
-
-        float t = (float)elapsedSequenceTicks / sideStepSettings.Duration;
-        float tPrev = (float)(elapsedSequenceTicks - 1) / sideStepSettings.Duration;
-
-        float sideStepForce = sideStepSettings.DurationCurve.EvaluateDelta(tPrev, t);
-
-        float playerDist = math.clamp(
-            CameraManager.Instance.GetPlayerSpacing(),
-            sideStepSettings.DistanceRange.Min,
-            sideStepSettings.DistanceRange.Max);
-
-        float dist01 = math.unlerp(
-            sideStepSettings.DistanceRange.Min,
-            sideStepSettings.DistanceRange.Max,
-            playerDist);
-
-        sideStepForce *= math.lerp(
-            1f,
-            sideStepSettings.MaxDistancePowerMultiplier,
-            dist01);
-
-        AddForwardForce(sideStepForce * sideStepSettings.ForwardPower);
-        AddSidewardForce(sideStepForce * (isSideStepUp ? -sideStepSettings.SideStepPower : sideStepSettings.SideStepPower));
-
-        RealignFighter();
     }
 
     #endregion
@@ -217,23 +172,6 @@ public class PlayerMovementHandler
                     }
                 default: return;
             }
-        }
-
-        // If fighter sidesteps, set fighter in standing stance and sidestepping movement state
-        if (inputHandler.TryReadSideStep(out bool isSideStepUp))
-        {
-            currentActionType = isSideStepUp ? MovementState.SideSteppingUp : MovementState.SideSteppingDown;
-
-            stateMachine.SetStanceState(StanceState.Standing);
-            stateMachine.SetMovementState(currentActionType);
-            stateMachine.SetCombatState(CombatState.ActionStartup);
-
-            UpdateMoveActionAnimation(currentActionType);
-
-            sequenceTimeline = new ActionSequenceTimeline<MovementState>(sideStepSequence);
-            isActionCanceled = false;
-
-            return;
         }
 
         // If fighter dashes, set fighter in standing stance and dashing movement state
@@ -313,9 +251,6 @@ public class PlayerMovementHandler
         {
             MovementState.DashingBack => GlobalAnimHashes.Movement.Dash.Back,
             MovementState.DashingForward => GlobalAnimHashes.Movement.Dash.Forward,
-
-            MovementState.SideSteppingDown => GlobalAnimHashes.Movement.SideStep.Down,
-            MovementState.SideSteppingUp => GlobalAnimHashes.Movement.SideStep.Up,
 
             _ => GlobalAnimHashes.Missing
         };

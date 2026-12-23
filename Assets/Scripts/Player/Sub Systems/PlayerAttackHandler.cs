@@ -1,6 +1,4 @@
 ﻿
-
-
 /// <summary>
 /// Sub Player system handler class that is responsible for performing and tracking attack states.
 /// </summary>
@@ -16,7 +14,6 @@ public class PlayerAttackHandler
     private StateSequence<CombatState> attackSequence;
 
     public AttackData ActiveAttack { get; private set; }
-
 
     public PlayerAttackHandler(PlayerStateMachine stateMachine, PlayerInputHandler inputHandler, PlayerColliderHandler colliderHandler, PlayerMovementHandler movementHandler)
     {

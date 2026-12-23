@@ -8,13 +8,15 @@ using UnityEngine;
 /// </summary>
 public class AttackDataTester : MonoBehaviour
 {
+    [SerializeField] private bool drawGizmos;
+
     [SerializeField] private Transform targetPlayer;
     [SerializeField, InlineSO] private AttackSO targetData;
 
 
     private void OnDrawGizmos()
     {
-        if (targetPlayer == null || targetData == null || targetData.Value.HurtBoxIds.IsNullOrEmpty())
+        if (!drawGizmos || targetPlayer == null || targetData == null || targetData.Value.HurtBoxIds.IsNullOrEmpty())
             return;
 
         HashSet<int> ids = new HashSet<int>(targetData.Value.HurtBoxIds);
@@ -43,8 +45,11 @@ public class AttackDataTester : MonoBehaviour
         {
             FastHurtBox box = hurtBoxes[i];
 
-            Gizmos.DrawWireMesh(GlobalMeshes.Cube, box.transform.position, Quaternion.identity, box.Size);
-            Gizmos.DrawWireMesh(GlobalMeshes.Cube, box.transform.position, Quaternion.identity, box.Size * 1.025f);
+            Vector3 pos = new Vector3(box.transform.position.x, box.transform.position.y, 0);
+            Vector3 scale = new Vector3(box.Extents.x * 2, box.Extents.y * 2, 0.0001f);
+
+            Gizmos.DrawWireMesh(GlobalMeshes.Cube, pos, Quaternion.identity, scale);
+            Gizmos.DrawWireMesh(GlobalMeshes.Cube, pos, Quaternion.identity, scale * 1.025f);
         }
     }
 }

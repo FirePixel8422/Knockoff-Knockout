@@ -14,10 +14,10 @@ public class PlayerColliderHandler
     private readonly int hitBoxCount;
     private readonly int hurtBoxCount;
 
-    private NativeArray<HitBoxOBB> hitBoxOBBs;
-    private NativeArray<HurtBoxOBB> hurtBoxOBBs;
-    public NativeArray<HitBoxOBB> HitBoxOBBs => hitBoxOBBs;
-    public NativeArray<HurtBoxOBB> HurtBoxOBBs => hurtBoxOBBs;
+    private NativeArray<HitBoxAABB2D> hitBoxOBBs;
+    private NativeArray<HurtBoxAABB2D> hurtBoxOBBs;
+    public NativeArray<HitBoxAABB2D> HitBoxOBBs => hitBoxOBBs;
+    public NativeArray<HurtBoxAABB2D> HurtBoxOBBs => hurtBoxOBBs;
 
     private readonly HashSet<int> activeHurtBoxIds = new HashSet<int>();
 
@@ -30,8 +30,8 @@ public class PlayerColliderHandler
         hitBoxCount = hitBoxes.Length;
         hurtBoxCount = hurtBoxes.Length;
 
-        hitBoxOBBs = new NativeArray<HitBoxOBB>(hitBoxCount, Allocator.Persistent);
-        hurtBoxOBBs = new NativeArray<HurtBoxOBB>(hurtBoxCount, Allocator.Persistent);
+        hitBoxOBBs = new NativeArray<HitBoxAABB2D>(hitBoxCount, Allocator.Persistent);
+        hurtBoxOBBs = new NativeArray<HurtBoxAABB2D>(hurtBoxCount, Allocator.Persistent);
 
         DisableAllHurtBoxes();
     }
@@ -75,7 +75,7 @@ public class PlayerColliderHandler
     {
         for (int i = 0; i < hurtBoxCount; i++)
         {
-            hurtBoxOBBs[i] = hurtBoxes[i].GetHurtBoxOBB();
+            hurtBoxOBBs[i] = hurtBoxes[i].GetHurtBoxAABB();
         }
     }
     /// <summary>
@@ -85,7 +85,7 @@ public class PlayerColliderHandler
     {
         for (int i = 0; i < hitBoxCount; i++)
         {
-            hitBoxOBBs[i] = hitBoxes[i].GetHitBoxOBB();
+            hitBoxOBBs[i] = hitBoxes[i].GetHitBoxAABB();
         }
     }
 }

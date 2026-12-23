@@ -47,7 +47,6 @@ MonoBehaviour:
   halfSize:
     x: 0.15
     y: 0.15
-    z: 0.15
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -98,7 +97,6 @@ MonoBehaviour:
   halfSize:
     x: 0.15
     y: 0.15
-    z: 0.15
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -149,7 +147,6 @@ MonoBehaviour:
   halfSize:
     x: 0.15
     y: 0.15
-    z: 0.15
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -201,7 +198,6 @@ MonoBehaviour:
   halfSize:
     x: 0.12
     y: 0.12
-    z: 0.12
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -220,11 +216,10 @@ MonoBehaviour:
   halfSize:
     x: 0.075
     y: 0.075
-    z: 0.075
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
-  id: 1
+  <Id>k__BackingField: 1
 --- !u!1 &1938959210103132379
 GameObject:
   m_ObjectHideFlags: 0
@@ -272,7 +267,6 @@ MonoBehaviour:
   halfSize:
     x: 0.15
     y: 0.15
-    z: 0.15
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -323,7 +317,6 @@ MonoBehaviour:
   halfSize:
     x: 0.15
     y: 0.15
-    z: 0.15
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -375,7 +368,6 @@ MonoBehaviour:
   halfSize:
     x: 0.15
     y: 0.15
-    z: 0.15
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -394,11 +386,10 @@ MonoBehaviour:
   halfSize:
     x: 0.075
     y: 0.075
-    z: 0.075
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
-  id: 4
+  <Id>k__BackingField: 4
 --- !u!1 &2755472557945903614
 GameObject:
   m_ObjectHideFlags: 0
@@ -446,7 +437,6 @@ MonoBehaviour:
   halfSize:
     x: 0.15
     y: 0.15
-    z: 0.15
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -498,7 +488,6 @@ MonoBehaviour:
   halfSize:
     x: 0.2
     y: 0.2
-    z: 0.2
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -549,7 +538,6 @@ MonoBehaviour:
   halfSize:
     x: 0.15
     y: 0.15
-    z: 0.15
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -601,7 +589,6 @@ MonoBehaviour:
   halfSize:
     x: 0.125
     y: 0.125
-    z: 0.125
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -620,11 +607,10 @@ MonoBehaviour:
   halfSize:
     x: 0.075
     y: 0.075
-    z: 0.075
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
-  id: 6
+  <Id>k__BackingField: 6
 --- !u!1 &6445986526282937953
 GameObject:
   m_ObjectHideFlags: 0
@@ -673,7 +659,6 @@ MonoBehaviour:
   halfSize:
     x: 0.25
     y: 0.25
-    z: 0.25
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -692,11 +677,10 @@ MonoBehaviour:
   halfSize:
     x: 0.23
     y: 0.23
-    z: 0.23
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
-  id: 0
+  <Id>k__BackingField: 0
 --- !u!1 &7385080167351998871
 GameObject:
   m_ObjectHideFlags: 0
@@ -745,7 +729,6 @@ MonoBehaviour:
   halfSize:
     x: 0.125
     y: 0.125
-    z: 0.125
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -764,11 +747,10 @@ MonoBehaviour:
   halfSize:
     x: 0.075
     y: 0.075
-    z: 0.075
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
-  id: 5
+  <Id>k__BackingField: 5
 --- !u!1 &7459875526161375091
 GameObject:
   m_ObjectHideFlags: 0
@@ -817,7 +799,6 @@ MonoBehaviour:
   halfSize:
     x: 0.125
     y: 0.125
-    z: 0.125
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -836,11 +817,10 @@ MonoBehaviour:
   halfSize:
     x: 0.075
     y: 0.075
-    z: 0.075
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
-  id: 7
+  <Id>k__BackingField: 7
 --- !u!1 &8140412481058186031
 GameObject:
   m_ObjectHideFlags: 0
@@ -890,7 +870,6 @@ MonoBehaviour:
   halfSize:
     x: 0.12
     y: 0.12
-    z: 0.12
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -909,11 +888,10 @@ MonoBehaviour:
   halfSize:
     x: 0.075
     y: 0.075
-    z: 0.075
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
-  id: 2
+  <Id>k__BackingField: 2
 --- !u!1 &8568536083974517455
 GameObject:
   m_ObjectHideFlags: 0
@@ -962,7 +940,6 @@ MonoBehaviour:
   halfSize:
     x: 0.12
     y: 0.12
-    z: 0.12
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -981,11 +958,10 @@ MonoBehaviour:
   halfSize:
     x: 0.075
     y: 0.075
-    z: 0.075
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
-  id: 3
+  <Id>k__BackingField: 3
 --- !u!1 &8738189819546646467
 GameObject:
   m_ObjectHideFlags: 0
@@ -1034,7 +1010,6 @@ MonoBehaviour:
   halfSize:
     x: 0.15
     y: 0.15
-    z: 0.15
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -1086,7 +1061,6 @@ MonoBehaviour:
   halfSize:
     x: 0.125
     y: 0.125
-    z: 0.125
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
@@ -1105,11 +1079,10 @@ MonoBehaviour:
   halfSize:
     x: 0.075
     y: 0.075
-    z: 0.075
   cachedTransform: {fileID: 0}
   SkipNextGizmoDraw: 0
   DrawGizmos: 0
-  id: 8
+  <Id>k__BackingField: 8
 --- !u!1001 &1308309183414443283
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3093,7 +3066,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 257d248b96c1dc740a4a46ee0bcf9141, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInputRouter
-  IsAssigned: 0
+  <IsAssigned>k__BackingField: 0
 --- !u!114 &955034650294576780
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3113,7 +3086,6 @@ MonoBehaviour:
     AttackFlags: 0
     DirectionFlag: 0
   playerInputRouter: {fileID: 0}
-  isLeftPlayer: 0
 --- !u!4 &1810933015063405634 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 452845707996361441, guid: f56bd06238713cb4fbae175ea8d17357,

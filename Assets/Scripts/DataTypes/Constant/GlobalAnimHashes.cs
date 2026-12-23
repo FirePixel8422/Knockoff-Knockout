@@ -20,12 +20,6 @@ public static class GlobalAnimHashes
             public static readonly AnimData Forward = new AnimData("DashForward", true, 3, 5);
             public static readonly AnimData Back = new AnimData("DashBack", true, 3, 5);
         }
-
-        public static class SideStep
-        {
-            public static readonly AnimData Up = new AnimData("SideStepUp", true, 2, 5);
-            public static readonly AnimData Down = new AnimData("SideStepDown", true, 2, 5);
-        }
     }
     public static class Block
     {

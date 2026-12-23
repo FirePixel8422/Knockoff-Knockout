@@ -29,15 +29,6 @@ public enum MovementState : byte
     DashingForward,
 
     /// <summary>
-    /// Fighter is sidestepping into the foreground
-    /// </summary>
-    SideSteppingDown,
-    /// <summary>
-    /// Fighter is sidestepping into the background
-    /// </summary>
-    SideSteppingUp,
-
-    /// <summary>
     /// Fighter is recovering from a moveAction (Dash/Sidestep)
     /// </summary>
     Recovery,

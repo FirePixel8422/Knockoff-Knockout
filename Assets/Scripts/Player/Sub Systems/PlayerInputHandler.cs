@@ -151,11 +151,6 @@ public class PlayerInputHandler
     }
 
     /// <summary>
-    /// Check if there is a sidestep input in the buffer, if so return true and sidestep direction as bool <paramref name="isSideStepUp"/>
-    /// </summary>
-    public bool TryReadSideStep(out bool isSideStepUp) => bufferHandler.TestSideStep(out isSideStepUp);
-
-    /// <summary>
     /// Check if there is a dash input in the buffer, if so return true and dash direction as bool <paramref name="isDashForward"/>
     /// </summary>
     public bool TryReadDash(out bool isDashForward) => bufferHandler.TestDash(out isDashForward);
@@ -288,45 +283,6 @@ public class InputBufferHandler
             bufferIndex.DecrementSmart(GlobalGameData.INPUT_BUFFER_SIZE);
         }
         return moveStrength;
-    }
-
-    /// <summary>
-    /// Check if there is a dash input in the input buffer. (If a directional double tap (Down/Up) taps are within the <see cref="GlobalGameData.MAX_DOUBLE_TAP_TICKS"/> window)
-    /// </summary>
-    public bool TestSideStep(out bool isSideStepUp)
-    {
-        DirectionInput firstTap = DirectionInput.Neutral;
-
-        for (int i = 1; i <= GlobalGameData.MAX_DOUBLE_TAP_TICKS; i++)
-        {
-            int idx = (index - i + GlobalGameData.INPUT_BUFFER_SIZE) % GlobalGameData.INPUT_BUFFER_SIZE;
-            int prevIdx = (idx - 1 + GlobalGameData.INPUT_BUFFER_SIZE) % GlobalGameData.INPUT_BUFFER_SIZE;
-
-            DirectionInput current = inputBuffer[idx].DirectionFlag;
-            DirectionInput prev = inputBuffer[prevIdx].DirectionFlag;
-
-            bool isPress =
-                (current == DirectionInput.Up || current == DirectionInput.Down) &&
-                current != prev;
-
-            if (!isPress)
-                continue;
-
-            if (firstTap == DirectionInput.Neutral)
-            {
-                firstTap = current;
-                continue;
-            }
-
-            if (current == firstTap)
-            {
-                isSideStepUp = current == DirectionInput.Up;
-                return true;
-            }
-        }
-
-        isSideStepUp = false;
-        return false;
     }
 
     /// <summary>

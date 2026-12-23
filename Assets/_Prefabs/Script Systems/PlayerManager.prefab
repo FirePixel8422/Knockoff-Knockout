@@ -178,7 +178,7 @@ MonoBehaviour:
   maxPlayerSpacing: 6
   minPlayerSpacing: 0.5
   arenaRadius: 10
-  drawCameraGizmos: 1
+  drawCameraGizmos: 0
 --- !u!114 &175857497043824878
 MonoBehaviour:
   m_ObjectHideFlags: 0
