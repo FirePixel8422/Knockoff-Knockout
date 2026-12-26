@@ -30,23 +30,23 @@ public class AudioPlayer : MonoBehaviour
     [InspectorButton]
     private void OnHitSFX()
     {
-        audioSource.PlayOneShot(hitAudioClip, EzRandom.Range(hitPitchRange));
+        audioSource.PlayOneShot(hitAudioClip, hitPitchRange.Random());
     }
     [InspectorButton]
     private void OnPunchSFX()
     {
-        audioSource.PlayOneShot(punchAudioClip, EzRandom.Range(punchPitchRange));
+        audioSource.PlayOneShot(punchAudioClip, punchPitchRange.Random());
     }
     [InspectorButton]
     private void OnKickSFX()
     {
 
-        audioSource.PlayOneShot(kickAudioClip, EzRandom.Range(kickPitchRange));
+        audioSource.PlayOneShot(kickAudioClip, kickPitchRange.Random());
     }
     [InspectorButton]
     private void OnBlockSFX()
     {
-        audioSource.PlayOneShot(blockAudioClip, EzRandom.Range(blockPitchRange));
+        audioSource.PlayOneShot(blockAudioClip, blockPitchRange.Random());
     }
     private void OnDestroy()
     {

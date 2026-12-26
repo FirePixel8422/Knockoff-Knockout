@@ -1,34 +1,26 @@
 ﻿using UnityEngine;
 
 /// <summary>
-/// MB class that is the core of the player controller. Holds subcomponenents and handles input.
+/// MB class that is the core of the player controller. Holds subcomponents and handles input.
 /// </summary>
 public class PlayerController : MonoBehaviour
 {
-    [SerializeField] private PlayerController opponent;
-    [SerializeField] private bool isLeftPlayer;
+    [field: SerializeField] public PlayerController Opponent { get; private set; }
+    [field: SerializeField] public bool IsLeftPlayer { get; private set; }
 
-    [SerializeField] private PlayerStateMachine stateMachine;
-    [SerializeField] private PlayerInputHandler inputHandler;
+    [field: SerializeField] public PlayerStateMachine StateMachine { get; private set; }
+    [field: SerializeField] public PlayerInputHandler InputHandler { get; private set; }
 
-    [SerializeField] private PlayerColliderHandler colliderHandler;
-    [SerializeField] private PlayerHealthHandler healthHandler;
+    [field: SerializeField] public PlayerColliderHandler ColliderHandler { get; private set; }
+    [field: SerializeField] public PlayerHealthHandler HealthHandler { get; private set; }
 
-    [SerializeField] private PlayerMovementHandler movementHandler;
-    [SerializeField] private PlayerAttackHandler attackHandler;
+    [field: SerializeField] public PlayerMovementHandler MovementHandler { get; private set; }
+    [field: SerializeField] public PlayerAttackHandler AttackHandler { get; private set; }
 
-    [SerializeField] private PlayerParticleHandler particleHandler;
+    [field: SerializeField] public PlayerParticleHandler ParticleHandler { get; private set; }
 
-    [SerializeField, InspectorReadOnly] private PlayerInputRouter inputRouter;
-    [SerializeField, InspectorReadOnly] private PlayerInputOverrider inputOverrider;
-
-    public bool IsLeftPlayer => isLeftPlayer;
-    public PlayerStateMachine StateMachine => stateMachine;
-    public PlayerColliderHandler ColliderHandler => colliderHandler;
-    public PlayerHealthHandler HealthHandler => healthHandler;
-    public PlayerMovementHandler MovementHandler => movementHandler;
-    public PlayerInputRouter InputRouter => inputRouter;
-
+    [field: SerializeField, InspectorReadOnly] public PlayerInputRouter InputRouter { get; private set; }
+    [field: SerializeField, InspectorReadOnly] public PlayerInputOverrider InputOverrider { get; private set; }
 
 
 #if UNITY_EDITOR
@@ -55,60 +47,59 @@ public class PlayerController : MonoBehaviour
     }
 #endif
 
-
     public void Init(AttackData[] moveSet, AttackData[] stringSet)
     {
-        stateMachine = new PlayerStateMachine(transform, isLeftPlayer);
-        inputHandler = new PlayerInputHandler(moveSet, stringSet, isLeftPlayer);
+        StateMachine = new PlayerStateMachine(transform, IsLeftPlayer);
+        InputHandler = new PlayerInputHandler(moveSet, stringSet, IsLeftPlayer);
 
-        colliderHandler = new PlayerColliderHandler(transform);
-        healthHandler = new PlayerHealthHandler(ref stateMachine.OnDamageTaken, isLeftPlayer);
+        ColliderHandler = new PlayerColliderHandler(transform);
+        HealthHandler = new PlayerHealthHandler(ref StateMachine.OnDamageTaken, IsLeftPlayer);
 
-        movementHandler = new PlayerMovementHandler(stateMachine, inputHandler, transform, isLeftPlayer);
-        attackHandler = new PlayerAttackHandler(stateMachine, inputHandler, colliderHandler, movementHandler);
+        MovementHandler = new PlayerMovementHandler(StateMachine, InputHandler, transform, IsLeftPlayer);
+        AttackHandler = new PlayerAttackHandler(StateMachine, InputHandler, ColliderHandler, MovementHandler);
 
-        particleHandler.Init(ref stateMachine.OnAttackConnected);
+        ParticleHandler.Init(ref StateMachine.OnAttackConnected);
 
-        inputRouter = GetComponent<PlayerInputRouter>();
-        inputOverrider = GetComponent<PlayerInputOverrider>();
+        InputRouter = GetComponent<PlayerInputRouter>();
+        InputOverrider = GetComponent<PlayerInputOverrider>();
 
-        inputRouter.Init(inputHandler, inputOverrider);
+        InputRouter.Init(InputHandler, InputOverrider);
     }
+
     public void Dispose()
     {
-        stateMachine.Dispose();
-        healthHandler.Dispose();
+        StateMachine.Dispose();
+        HealthHandler.Dispose();
     }
-
 
     public void OnUpdate(float deltaTime)
     {
-        movementHandler.OnUpdate(deltaTime);
+        MovementHandler.OnUpdate(deltaTime);
     }
 
     public void PreTickUpdate()
     {
-        stateMachine.TickUpdateStuns();
+        StateMachine.TickUpdateStuns();
 
         // Push all collected inputs into tick buffer.
-        inputOverrider.CollectInputs();
-        inputHandler.CollectInputs();
+        InputOverrider.CollectInputs();
+        InputHandler.CollectInputs();
 
-        colliderHandler.RecalculateHitBoxes();
+        ColliderHandler.RecalculateHitBoxes();
 
-        attackHandler.TickUpdateAttackSequence();
-        movementHandler.TickUpdateMoveSequence();
+        AttackHandler.TickUpdateAttackSequence();
+        MovementHandler.TickUpdateMoveSequence();
 
         // TickUpdate attack (updating a seq or reading the input buffer for a new attack)
-        attackHandler.TickUpdateAttackInput(stateMachine.IsInCombatLock);
+        AttackHandler.TickUpdateAttackInput(StateMachine.IsInCombatLock);
 
-        bool wasInActionRecovery = stateMachine.State.CombatState == CombatState.Recovering;
+        bool wasInActionRecovery = StateMachine.State.CombatState == CombatState.Recovering;
 
         // TickUpdate any active movement action and read movement input IF player wont be actionlocked next frame
         // If IsActionLocked, return
-        if (wasInActionRecovery || stateMachine.IsInCombatLock) return;
+        if (wasInActionRecovery || StateMachine.IsInCombatLock) return;
 
-        movementHandler.TickUpdateMoveInput();
+        MovementHandler.TickUpdateMoveInput();
     }
 
     public void TickUpdate(out bool activeAttackConnected)
@@ -116,26 +107,26 @@ public class PlayerController : MonoBehaviour
         activeAttackConnected = false;
 
         // If player is not in the attack active state, return
-        if (!stateMachine.IsAttackActive) return;
+        if (!StateMachine.IsAttackActive) return;
 
         // Check if a possible active attack hit the opponent. (attackers perspective)
-        activeAttackConnected = attackHandler.CheckAttackIntersection(opponent);
+        activeAttackConnected = AttackHandler.CheckAttackIntersection(Opponent);
     }
-    
+
     public void PostTickUpdate(bool activeAttackConnected)
     {
         if (activeAttackConnected)
         {
-            AttackData activeAttack = attackHandler.ActiveAttack;
-            AttackResult attackResult = opponent.attackHandler.GetInboundAttackResult(activeAttack.Level, activeAttack.KnockDown != AttackKnockDown.None);
+            AttackData activeAttack = AttackHandler.ActiveAttack;
+            AttackResult attackResult = Opponent.AttackHandler.GetInboundAttackResult(activeAttack.Level, activeAttack.KnockDown != AttackKnockDown.None);
 
-            attackHandler.OnActiveAttackConnected();
+            AttackHandler.OnActiveAttackConnected();
 
-            stateMachine.ResolveAttack(activeAttack, attackResult, false);
-            opponent.stateMachine.ResolveAttack(activeAttack, attackResult, true);
+            StateMachine.ResolveAttack(activeAttack, attackResult, false);
+            Opponent.StateMachine.ResolveAttack(activeAttack, attackResult, true);
         }
 
         // Tick down stuns and recovery
-        stateMachine.TickUpdateAnimator();
+        StateMachine.TickUpdateAnimator();
     }
 }
