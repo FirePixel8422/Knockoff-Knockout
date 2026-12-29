@@ -18,15 +18,14 @@ MonoBehaviour:
       blendIn: 2
       blendOut: 5
     overrideHurtAnimData:
-      name: StandingHighHurt
+      name: Standing_Hurt_High
       blendIn: 3
       blendOut: 5
     Input:
       AttackFlags: 1
       DirectionFlag: 3
     Stance: 1
-    Type: 0
-    Level: 0
+    Level: 1
     KnockDown: 0
     Damage: 8
     HitKb: 0.15
@@ -73,56 +72,22 @@ MonoBehaviour:
         x: 6
         y: 9
       TotalLunge: 0
-    Homing:
-      Curve:
-        _curve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 0
-            inSlope: 0
-            outSlope: 1
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 1
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        _sampleCount: 50
-        _bakedCurve: []
-        _minTime: 0
-        _maxTime: 0
-      Window:
-        x: 0
-        y: 0
-      TotalHoming: 0
     HurtBoxIds: 000000000100000002000000
     StringTransitions: []
-    AttackId: 5
-    BakedStringTransitions: []
-    AttackAnimData:
-      Hash: 1260756234
-      AllowSelfInterrupt: 1
-      BlendIn: 2
-      BlendOut: 5
-      Name: CrouchJab
-    OverrideHurtAnimData:
-      Hash: -1926057759
-      AllowSelfInterrupt: 1
-      BlendIn: 3
-      BlendOut: 5
-      Name: StandingHighHurt
+    <AttackId>k__BackingField: 0
+    <BakedStringTransitions>k__BackingField: []
+    <AnimData>k__BackingField:
+      <Name>k__BackingField: CrouchJab
+      <Hash>k__BackingField: 1260756234
+      <AllowSelfInterrupt>k__BackingField: 1
+      <BlendIn>k__BackingField: 5
+      <BlendOut>k__BackingField: 5
+    <OverrideHurtAnimData>k__BackingField:
+      <Name>k__BackingField: Standing_Hurt_High
+      <Hash>k__BackingField: 2053233620
+      <AllowSelfInterrupt>k__BackingField: 1
+      <BlendIn>k__BackingField: 3
+      <BlendOut>k__BackingField: 5
     normalAdvantages:
       AttackDuration: 26
       OnHit: +4

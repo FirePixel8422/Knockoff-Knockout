@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86443eccf7e5cda42b6f098b24c3872c, type: 3}
+  m_Name: AnimHashes
+  m_EditorClassIdentifier: Assembly-CSharp::AnimHashesSO
+  <Value>k__BackingField:
+    Missing:
+      <Name>k__BackingField: Missing
+      <Hash>k__BackingField: 1058882117
+      <AllowSelfInterrupt>k__BackingField: 0
+      <BlendIn>k__BackingField: 0
+      <BlendOut>k__BackingField: 0
+    Movement:
+      Crouching:
+        <Name>k__BackingField: Crouching
+        <Hash>k__BackingField: -2032366093
+        <AllowSelfInterrupt>k__BackingField: 0
+        <BlendIn>k__BackingField: 6
+        <BlendOut>k__BackingField: 5
+      Idle:
+        <Name>k__BackingField: Idle
+        <Hash>k__BackingField: 2081823275
+        <AllowSelfInterrupt>k__BackingField: 0
+        <BlendIn>k__BackingField: 15
+        <BlendOut>k__BackingField: 5
+      Retreat:
+        <Name>k__BackingField: Retreat
+        <Hash>k__BackingField: -639012583
+        <AllowSelfInterrupt>k__BackingField: 0
+        <BlendIn>k__BackingField: 3
+        <BlendOut>k__BackingField: 7
+      Push:
+        <Name>k__BackingField: Push
+        <Hash>k__BackingField: -16205478
+        <AllowSelfInterrupt>k__BackingField: 0
+        <BlendIn>k__BackingField: 3
+        <BlendOut>k__BackingField: 10
+      Dash:
+        Forward:
+          <Name>k__BackingField: Forward_Dash
+          <Hash>k__BackingField: 1431409771
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 3
+          <BlendOut>k__BackingField: 5
+        Back:
+          <Name>k__BackingField: Back_Dash
+          <Hash>k__BackingField: 1914356691
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 3
+          <BlendOut>k__BackingField: 5
+    Block:
+      Standing:
+        <Name>k__BackingField: Standing_Block
+        <Hash>k__BackingField: -1688880444
+        <AllowSelfInterrupt>k__BackingField: 1
+        <BlendIn>k__BackingField: 1
+        <BlendOut>k__BackingField: 5
+      Crouching:
+        <Name>k__BackingField: Crouching_Block
+        <Hash>k__BackingField: -1683477955
+        <AllowSelfInterrupt>k__BackingField: 1
+        <BlendIn>k__BackingField: 1
+        <BlendOut>k__BackingField: 5
+    Hurt:
+      Standing:
+        Low:
+          <Name>k__BackingField: Standing_Hurt_Low
+          <Hash>k__BackingField: 1208947707
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 2
+          <BlendOut>k__BackingField: 5
+        Mid:
+          <Name>k__BackingField: Standing_Hurt_Mid
+          <Hash>k__BackingField: -1691770988
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 2
+          <BlendOut>k__BackingField: 5
+        High:
+          <Name>k__BackingField: Standing_Hurt_High
+          <Hash>k__BackingField: 2053233620
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 2
+          <BlendOut>k__BackingField: 5
+      Crouching:
+        Low:
+          <Name>k__BackingField: Crouching_Hurt_Low
+          <Hash>k__BackingField: 1079467807
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 2
+          <BlendOut>k__BackingField: 5
+        Mid:
+          <Name>k__BackingField: Crouching_Hurt_Mid
+          <Hash>k__BackingField: -1821256848
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 2
+          <BlendOut>k__BackingField: 5
+        High:
+          <Name>k__BackingField: Crouching_Hurt_High
+          <Hash>k__BackingField: -586242567
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 2
+          <BlendOut>k__BackingField: 5
+      Knockdown:
+        Back:
+          <Name>k__BackingField: KD_Hurt_Back
+          <Hash>k__BackingField: 686766856
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 2
+          <BlendOut>k__BackingField: 5
+        Stomach:
+          <Name>k__BackingField: KD_Hurt_Stomach
+          <Hash>k__BackingField: -875536699
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 2
+          <BlendOut>k__BackingField: 5
+        WakeUp:
+          <Name>k__BackingField: Crouching_Hurt_Low
+          <Hash>k__BackingField: 1079467807
+          <AllowSelfInterrupt>k__BackingField: 1
+          <BlendIn>k__BackingField: 2
+          <BlendOut>k__BackingField: 5
+      Death:
+        <Name>k__BackingField: Death
+        <Hash>k__BackingField: 646380074
+        <AllowSelfInterrupt>k__BackingField: 1
+        <BlendIn>k__BackingField: 2
+        <BlendOut>k__BackingField: 5
+    Wakeup:
+      Back:
+        <Name>k__BackingField: Wakeup_Back
+        <Hash>k__BackingField: -1584153375
+        <AllowSelfInterrupt>k__BackingField: 0
+        <BlendIn>k__BackingField: 0
+        <BlendOut>k__BackingField: 8
+      Stomach:
+        <Name>k__BackingField: Wakeup_Stomach
+        <Hash>k__BackingField: 1083344632
+        <AllowSelfInterrupt>k__BackingField: 0
+        <BlendIn>k__BackingField: 0
+        <BlendOut>k__BackingField: 8
+      Duration: 14

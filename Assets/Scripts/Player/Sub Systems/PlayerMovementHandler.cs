@@ -1,5 +1,4 @@
 ﻿using System.Runtime.CompilerServices;
-using Unity.Mathematics;
 using UnityEngine;
 
 /// <summary>
@@ -11,7 +10,7 @@ public class PlayerMovementHandler
     private readonly PlayerInputHandler inputHandler;
     private readonly PlayerStateMachine stateMachine;
     private readonly Transform transform;
-    private readonly bool isLeftPlayer;
+    private readonly byte playerId;
 
     public readonly float pushingSpeed;
     public readonly float retreatingSpeed;
@@ -19,7 +18,6 @@ public class PlayerMovementHandler
     private readonly float turnSnappyness;
     private readonly float moveSnappyness;
 
-    private readonly SideStepSettings sideStepSettings;
     private readonly DashSettings dashSettings;
 
     private readonly float maxAttackRealignmentDeg;
@@ -29,22 +27,22 @@ public class PlayerMovementHandler
     public Vector3 CurrentTransformPos => positionState.Current;
     public Vector3 LastMoveDir { get; private set; }
 
-    private ActionSequenceTimeline<MovementState> sequenceTimeline;
-    private MovementState currentActionType;
+    private ActionSequenceTimeline<FighterMovementState> sequenceTimeline;
+    private FighterMovementState currentActionType;
     private bool isActionCanceled;
 
-    private StateSequence<MovementState> dashSequence;
+    private StateSequence<FighterMovementState> dashSequence;
 
 
-    public PlayerMovementHandler(PlayerStateMachine stateMachine, PlayerInputHandler inputHandler, Transform transform, bool isLeftPlayer)
+    public PlayerMovementHandler(PlayerStateMachine stateMachine, PlayerInputHandler inputHandler, Transform transform, byte playerId)
     {
         this.stateMachine = stateMachine;
         this.inputHandler = inputHandler;
         this.transform = transform;
-        this.isLeftPlayer = isLeftPlayer;
+        this.playerId = playerId;
 
-        stateMachine.OnKnockbackTaken += AddKnockBack;
-        stateMachine.OnStunned += OnStunned;
+        stateMachine.ApplyPlayerKnockbackEvent += AddKnockBack;
+        stateMachine.OnPlayerStunnedEvent += OnStunned;
 
         positionState = new Vector3LerpState(transform.position, transform.position);
         rotationState = new QuaternionLerpState(transform.rotation, transform.rotation);
@@ -55,17 +53,14 @@ public class PlayerMovementHandler
         moveSnappyness = GameRules.CombatSettings.Fighter.MoveSnappyness;
         turnSnappyness = GameRules.CombatSettings.Fighter.TurnSnappyness;
 
-        sideStepSettings = GameRules.CombatSettings.SideStep;
         dashSettings = GameRules.CombatSettings.Dash;
 
-        maxAttackRealignmentDeg = GameRules.CombatSettings.MaxAttackRealignmentDeg;
+        sequenceTimeline = new ActionSequenceTimeline<FighterMovementState>(new((FighterMovementState.Idle, 0)));
 
-        sequenceTimeline = new ActionSequenceTimeline<MovementState>(new((MovementState.Idle, 0)));
-
-        dashSequence = new StateSequence<MovementState>(
-            (MovementState.DashingBack, dashSettings.Startup),
-            (MovementState.Recovery, dashSettings.Recovery),
-            (MovementState.Idle, 0));
+        dashSequence = new StateSequence<FighterMovementState>(
+            (FighterMovementState.DashingBack, dashSettings.Startup),
+            (FighterMovementState.Recovery, dashSettings.Recovery),
+            (FighterMovementState.Idle, 0));
     }
     private PlayerMovementHandler() { }
 
@@ -89,22 +84,22 @@ public class PlayerMovementHandler
     {
         // Update sequence and check state change
         bool didStateChange = sequenceTimeline.TickUpdateState(
-            out MovementState newState,
+            out FighterMovementState newState,
             out int elapsedSequenceTicks);
 
         if (didStateChange)
         {
             stateMachine.SetMovementState(newState);
 
-            if (!isActionCanceled && newState == MovementState.Recovery)
+            if (!isActionCanceled && newState == FighterMovementState.Recovery)
             {
-                stateMachine.SetCombatState(CombatState.Idle);
+                stateMachine.SetCombatState(FighterCombatState.Idle);
             }
             return;
         }
 
-        if (currentActionType == MovementState.DashingBack ||
-            currentActionType == MovementState.DashingForward)
+        if (currentActionType == FighterMovementState.DashingBack ||
+            currentActionType == FighterMovementState.DashingForward)
         {
             UpdateDashSequence(elapsedSequenceTicks);
         }
@@ -116,7 +111,7 @@ public class PlayerMovementHandler
         // If sequence elapsedTicks are outside of the dash window, return.
         if (elapsedSequenceTicks > dashSettings.Duration) return;
 
-        bool isDashForward = currentActionType == MovementState.DashingForward;
+        bool isDashForward = currentActionType == FighterMovementState.DashingForward;
 
         float t = (float)elapsedSequenceTicks / dashSettings.Duration;
         float tPrev = (float)(elapsedSequenceTicks - 1) / dashSettings.Duration;
@@ -134,10 +129,8 @@ public class PlayerMovementHandler
     /// <summary>
     /// If the player is not in a move action, check for movement input in current tick buffer and resolve it
     /// </summary>
-    public void TickUpdateMoveInput()
-    {
-        ReadAndApplyNewInput();
-    }
+    public void TickUpdateMoveInput() => ReadAndApplyNewInput();
+
     /// <summary>
     /// Check if the input buffer holds input that correspond to a move action, if so start a move sequence. Otherwise calculaet movement and Move- and Stance-State from directional input.
     /// </summary>
@@ -148,68 +141,76 @@ public class PlayerMovementHandler
         // If fighter is in or recovering from a dash, they cant do any normal move input or actions but CAN do an dash cancel if the active dash is in recovery state
         if (sequenceTimeline.IsActive)
         {
-            if (sequenceTimeline.CurrentState != MovementState.Recovery ||
-                (currentActionType != MovementState.DashingBack && currentActionType != MovementState.DashingForward)) return;
+            if (sequenceTimeline.CurrentState != FighterMovementState.Recovery ||
+                (currentActionType != FighterMovementState.DashingBack && currentActionType != FighterMovementState.DashingForward)) return;
 
             switch (dirInput)
             {
                 case DirectionInput.Down:
-                    {
-                        stateMachine.SetStanceState(StanceState.Crouching);
-                        stateMachine.SetMovementState(MovementState.Idle);
-                        return;
-                    }
+                {
+                    stateMachine.SetStanceState(FighterStanceState.Crouching);
+                    stateMachine.SetMovementState(FighterMovementState.Idle);
+                    break;
+                }
                 case DirectionInput.Left or DirectionInput.Right:
-                    {
-                        bool isMovingRight = dirInput == DirectionInput.Right;
-                        GetMovementData(isLeftPlayer, isMovingRight, out MovementState moveDirState, out _);
+                {
+                    bool isMovingRight = dirInput == DirectionInput.Right;
+                    GetMovementData(playerId, isMovingRight, out FighterMovementState moveDirState, out _);
 
-                        if (moveDirState != MovementState.Retreating) return;
+                    if (moveDirState != FighterMovementState.Retreating) break;
 
-                        stateMachine.SetStanceState(StanceState.Standing);
-                        stateMachine.SetMovementState(MovementState.Idle);
-                        return;
-                    }
-                default: return;
+                    stateMachine.SetStanceState(FighterStanceState.Standing);
+                    stateMachine.SetMovementState(FighterMovementState.Idle);
+                    break;
+                }
+                default: break;
             }
+            return;
         }
 
         // If fighter dashes, set fighter in standing stance and dashing movement state
         if (inputHandler.TryReadDash(out bool isDashForward))
         {
-            currentActionType = isLeftPlayer == isDashForward ? MovementState.DashingForward : MovementState.DashingBack;
+            currentActionType = CameraManager.Instance.IsLeftPlayer(playerId) == isDashForward ?
+                FighterMovementState.DashingForward :
+                FighterMovementState.DashingBack;
 
-            stateMachine.SetStanceState(StanceState.Standing);
+            stateMachine.SetStanceState(FighterStanceState.Standing);
             stateMachine.SetMovementState(currentActionType);
-            stateMachine.SetCombatState(CombatState.ActionStartup);
+            stateMachine.SetCombatState(FighterCombatState.ActionStartup);
 
-            UpdateMoveActionAnimation(currentActionType);
+            AnimData animData = currentActionType switch
+            {
+                FighterMovementState.DashingBack => GameRules.AnimHashes.Movement.Dash.Back,
+                FighterMovementState.DashingForward => GameRules.AnimHashes.Movement.Dash.Forward,
+                _ => GameRules.AnimHashes.Missing
+            };
+            stateMachine.PlayAnimation(animData);
 
-            sequenceTimeline = new ActionSequenceTimeline<MovementState>(dashSequence);
+            sequenceTimeline = new ActionSequenceTimeline<FighterMovementState>(dashSequence);
             isActionCanceled = false;
 
             RealignFighter();
-
             return;
         }
 
-        // If fighter doesnt do a special movement action (Sidestep/Dash), check for normal movement input and resolve it
+        // If fighter doesnt do a dash, check for normal movement input and resolve it
         switch (dirInput)
         {
             // Crouch Idle
             case DirectionInput.Down:
             {
-                stateMachine.SetStanceState(StanceState.Crouching);
-                stateMachine.SetMovementState(MovementState.Idle);
+                stateMachine.SetStanceState(FighterStanceState.Crouching);
+                stateMachine.SetMovementState(FighterMovementState.Idle);
                 break;
             }
             // Standing Moving
             case DirectionInput.Left or DirectionInput.Right:
             {
                 bool isMovingRight = dirInput == DirectionInput.Right;
-                GetMovementData(isLeftPlayer, isMovingRight, out MovementState moveDirState, out Vector3 moveDelta);
+                GetMovementData(playerId, isMovingRight, out FighterMovementState moveDirState, out Vector3 moveDelta);
 
-                stateMachine.SetStanceState(StanceState.Standing);
+                stateMachine.SetStanceState(FighterStanceState.Standing);
                 stateMachine.SetMovementState(moveDirState);
 
                 MovePlayer(moveDelta);
@@ -218,8 +219,8 @@ public class PlayerMovementHandler
             // Standing Idle
             case DirectionInput.Neutral:
             {
-                stateMachine.SetStanceState(StanceState.Standing);
-                stateMachine.SetMovementState(MovementState.Idle);
+                stateMachine.SetStanceState(FighterStanceState.Standing);
+                stateMachine.SetMovementState(FighterMovementState.Idle);
                 break;
             }
             default: break;
@@ -230,31 +231,17 @@ public class PlayerMovementHandler
     /// Calculate MoveState and MoveDelta based on if target player is moving forward from his perspective.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void GetMovementData(bool isLeftPlayer, bool isMovingRight, out MovementState moveDir, out Vector3 moveDelta)
+    private void GetMovementData(byte playerId, bool isMovingRight, out FighterMovementState moveDir, out Vector3 moveDelta)
     {
-        moveDir = isLeftPlayer == isMovingRight ? MovementState.Pushing : MovementState.Retreating;
+        bool isLeftPlayer = CameraManager.Instance.IsLeftPlayer(playerId);
+
+        moveDir = isLeftPlayer == isMovingRight ? FighterMovementState.Pushing : FighterMovementState.Retreating;
 
         float speed = isLeftPlayer ?
             (isMovingRight ? pushingSpeed : -retreatingSpeed) :
             (isMovingRight ? retreatingSpeed : -pushingSpeed);
 
         moveDelta = speed * GlobalGameData.TICK_TIME * CameraManager.Instance.GetForwardDir();
-    }
-
-    /// <summary>
-    /// Update fighter animation
-    /// </summary>
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void UpdateMoveActionAnimation(MovementState actionState)
-    {
-        AnimData animData = actionState switch
-        {
-            MovementState.DashingBack => GlobalAnimHashes.Movement.Dash.Back,
-            MovementState.DashingForward => GlobalAnimHashes.Movement.Dash.Forward,
-
-            _ => GlobalAnimHashes.Missing
-        };
-        stateMachine.PlayAnimation(animData);
     }
 
     #endregion
@@ -269,7 +256,7 @@ public class PlayerMovementHandler
     private void OnStunned()
     {
         sequenceTimeline.Cancel();
-        stateMachine.SetMovementState(MovementState.Idle);
+        stateMachine.SetMovementState(FighterMovementState.Idle);
     }
 
 
@@ -284,7 +271,7 @@ public class PlayerMovementHandler
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddForwardForce(float force)
     {
-        MovePlayer(CameraManager.Instance.GetForwardDir() * (isLeftPlayer ? force : -force));
+        MovePlayer(CameraManager.Instance.GetForwardDir() * (playerId == 0 ? force : -force));
     }
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddSidewardForce(float force)
@@ -302,12 +289,10 @@ public class PlayerMovementHandler
     {
         LastMoveDir = addedMovement.normalized;
 
-        positionState.Target = CameraManager.Instance.ClampMovementToCameraBounds(positionState.Target, addedMovement, isLeftPlayer);
+        positionState.Target = CameraManager.Instance.ClampMovementToCameraBounds(positionState.Target, addedMovement, playerId);
     }
 
-    /// <summary>
-    /// Override transform data
-    /// </summary>
+    /// <summary>Override transform data</summary>
     public void SetTransform(Vector3 pos, Quaternion rot)
     {
         positionState = new Vector3LerpState(pos);
@@ -321,6 +306,8 @@ public class PlayerMovementHandler
     /// </summary>
     public void RealignFighter()
     {
+        bool isLeftPlayer = CameraManager.Instance.IsLeftPlayer(playerId);
+
         rotationState.Target = Quaternion.LookRotation(isLeftPlayer ? CameraManager.Instance.GetForwardDir() : -CameraManager.Instance.GetForwardDir(), Vector3.up);
     }
     /// <summary>
@@ -328,6 +315,8 @@ public class PlayerMovementHandler
     /// </summary>
     public void DoAttackRealignment()
     {
+        bool isLeftPlayer = CameraManager.Instance.IsLeftPlayer(playerId);
+
         Quaternion targetRot = Quaternion.LookRotation(isLeftPlayer ? CameraManager.Instance.GetForwardDir() : -CameraManager.Instance.GetForwardDir(), Vector3.up);
         targetRot = Quaternion.RotateTowards(transform.rotation, targetRot, maxAttackRealignmentDeg);
         rotationState.Target = targetRot;
@@ -336,15 +325,10 @@ public class PlayerMovementHandler
     /// <summary>
     /// Lerp currentTransformPos to targetTransformPos and update transform position
     /// </summary>
-    public void OnUpdate(float deltaTime)
+    public void ApplyMovement()
     {
-        if (!stateMachine.IsInMoveLock)
-        {
-            RealignFighter();
-        }
-        
         transform.SetPositionAndRotation(
-            positionState.Lerp(moveSnappyness * deltaTime),
-            rotationState.Slerp(turnSnappyness * deltaTime));
+            positionState.Lerp(moveSnappyness * GlobalGameData.TICK_TIME),
+            rotationState.Slerp(turnSnappyness * GlobalGameData.TICK_TIME));
     }
 }

@@ -1,7 +1,4 @@
 ﻿
-
-
-#if UNITY_EDITOR
 [System.Serializable]
 public struct EditorAnimData
 {
@@ -9,4 +6,3 @@ public struct EditorAnimData
     public int blendIn;
     public int blendOut;
 }
-#endif

@@ -9,35 +9,35 @@ using UnityEngine;
 [System.Serializable]
 public class PlayerStateMachine
 {
+    private readonly PlayerDataSO playerDataSO;
     private readonly Animator anim;
-    private readonly bool isLeftPlayer;
 
     [SerializeField, InspectorReadOnly] private FighterState state;
     [SerializeField, InspectorReadOnly] private FighterState nextState;
     public FighterState State => state;
-    public void SetStanceState(StanceState newState) => state.StanceState = newState;
-    public void SetMovementState(MovementState newState) => state.MovementState = newState;
-    public void SetCombatState(CombatState newState) => state.CombatState = newState;
+    public void SetStanceState(FighterStanceState newState) => state.StanceState = newState;
+    public void SetKnockdownType(KnockDownType newType) => state.KnockdownType = newType;
+    public void SetMovementState(FighterMovementState newState) => state.MovementState = newState;
+    public void SetCombatState(FighterCombatState newState) => state.CombatState = newState;
 
 
     [SerializeField, InspectorReadOnly] private int Recovery;
     [SerializeField, InspectorReadOnly] private int Stun;
 
     public bool IsAttackActive =>
-        state.CombatState == CombatState.AttackActive;
+        state.CombatState == FighterCombatState.AttackActive;
     public bool IsInCombatLock =>
-        state.CombatState != CombatState.Idle;
+        state.CombatState != FighterCombatState.Idle;
     public bool IsInMoveLock =>
         IsInCombatLock ||
-        state.MovementState == MovementState.Recovery;
+        state.MovementState == FighterMovementState.Recovery;
     public bool IsInWakeUp =>
-        (state.StanceState == StanceState.KnockedDownBack || state.StanceState == StanceState.KnockedDownStomach) &&
-        Stun <= GlobalAnimHashes.Wakeup.Duration;
+        state.StanceState == FighterStanceState.Knockdown &&
+        Stun <= GameRules.AnimHashes.Wakeup.Duration;
 
     public Action<AttackData, AttackResult, bool> OnAttackConnected;
-    public Action OnStunned;
-    public Func<float, bool> OnDamageTaken;
-    public Action<float> OnKnockbackTaken;
+    public Action OnPlayerStunnedEvent;
+    public Action<float> ApplyPlayerKnockbackEvent;
 
     [SerializeField, InspectorReadOnly] private AnimData currentAnimData;
 
@@ -47,19 +47,19 @@ public class PlayerStateMachine
 #endif
 
 
-    public PlayerStateMachine(Transform playerRoot, bool isLeftPlayer)
+    public PlayerStateMachine(PlayerDataSO playerDataSO, Animator anim)
     {
-        anim = playerRoot.GetComponent<Animator>();
-        anim.enabled = false;
-        this.isLeftPlayer = isLeftPlayer;
+        this.playerDataSO = playerDataSO;
+        this.anim = anim;
+
+        this.anim.enabled = false;
     }
     private PlayerStateMachine() { }
     public void Dispose()
     {
         OnAttackConnected = null;
-        OnStunned = null;
-        OnDamageTaken = null;
-        OnKnockbackTaken = null;
+        OnPlayerStunnedEvent = null;
+        ApplyPlayerKnockbackEvent = null;
     }
 
 
@@ -77,21 +77,16 @@ public class PlayerStateMachine
                 // Skip attacker
                 if (!isDefender) break;
 
-                OnStunned?.Invoke();
-                bool playerDied = (bool)OnDamageTaken?.Invoke(attack.Damage);
-                OnKnockbackTaken?.Invoke(attack.HitKb);
+                OnPlayerStunnedEvent?.Invoke();
+                bool playerDied = playerDataSO.TakeDamage(attack.Damage);
+                ApplyPlayerKnockbackEvent?.Invoke(attack.HitKb);
 
-                (StanceState knockDownState, AnimData animData) = playerDied ?
-                (StanceState.Standing, GlobalAnimHashes.Hurt.Death) : 
-                attack.KnockDown switch
-                {
-                    AttackKnockDown.Back => (StanceState.KnockedDownBack, attack.OverrideHurtAnimData),
-                    AttackKnockDown.Stomach => (StanceState.KnockedDownStomach, attack.OverrideHurtAnimData),
-
-                    AttackKnockDown.None or _ => (default, GlobalAnimHashes.Missing),
-                };
+                AnimData animData = playerDied ?
+                    GameRules.AnimHashes.Hurt.Death : 
+                    attack.OverrideHurtAnimData;
                 
-                SetStanceState(knockDownState);
+                SetStanceState(FighterStanceState.Knockdown);
+                SetKnockdownType(attack.KnockDown);
 
                 PlayAnimation(animData);
                 Stun = attack.FrameData.HitStun;
@@ -100,15 +95,9 @@ public class PlayerStateMachine
 
                 if (playerDied)
                 {
-                    SetStanceState(StanceState.KnockedDownStomach);
+                    SetStanceState(FighterStanceState.Knockdown);
                     Stun = 120;
-                    //    HUDManager.Instance.EndGame(isLeftPlayer);
-                    //        PlayerManager.Instance.Players[0].StateMachine.Stun = 1000;
-                    //        PlayerManager.Instance.Players[0].StateMachine.SetCombatState(CombatState.HitStun);
-                    //        PlayerManager.Instance.Players[1].StateMachine.Stun = 1000;
-                    //        PlayerManager.Instance.Players[1].StateMachine.SetCombatState(CombatState.HitStun);
                 }
-
                 break;
             }
             case AttackResult.Hit or AttackResult.CounterHit:
@@ -116,31 +105,31 @@ public class PlayerStateMachine
                 // Skip attacker
                 if (!isDefender) break;
                 
-                OnStunned?.Invoke();
-                bool playerDied = (bool)OnDamageTaken?.Invoke(attack.Damage);
-                OnKnockbackTaken?.Invoke(attack.HitKb);
+                bool playerDied = playerDataSO.TakeDamage(attack.Damage);
+                OnPlayerStunnedEvent?.Invoke();
+                ApplyPlayerKnockbackEvent?.Invoke(attack.HitKb);
 
-                AnimData animData = playerDied ?
-                GlobalAnimHashes.Hurt.Death :
-                (attack.OverrideHurtAnimData.Hash != GlobalAnimHashes.Missing.Hash ?
-                attack.OverrideHurtAnimData :
-                state.StanceState switch
+                AnimData animData;
+                if (playerDied)
                 {
-                    StanceState.Standing => attack.Level == AttackLevel.Low ?
-                        GlobalAnimHashes.Hurt.Standing.Low :
-                        GlobalAnimHashes.Hurt.Standing.MidHigh,
+                    animData = GameRules.AnimHashes.Hurt.Death;
+                }
+                else if (attack.HasOverrideHurtAnimation)
+                {
+                    animData = attack.OverrideHurtAnimData;
+                }
+                else
+                {
+                    animData = state.StanceState switch
+                    {
+                        FighterStanceState.Standing => GameRules.AnimHashes.Hurt.Standing.GetFromAttackLevel(attack.Level),
+                        FighterStanceState.Crouching => GameRules.AnimHashes.Hurt.Crouching.GetFromAttackLevel(attack.Level),
 
-                    StanceState.Crouching => attack.Level == AttackLevel.Low ?
-                        GlobalAnimHashes.Hurt.Crouching.Low :
-                        GlobalAnimHashes.Hurt.Crouching.MidHigh,
-
-                    StanceState.KnockedDownBack => GlobalAnimHashes.Hurt.KnockedDown.Back,
-                    StanceState.KnockedDownStomach => GlobalAnimHashes.Hurt.KnockedDown.Stomach,
-
-                    StanceState.Wakeup => GlobalAnimHashes.Hurt.KnockedDown.WakeUp,
-                    
-                    _ => GlobalAnimHashes.Missing,
-                });
+                        FighterStanceState.Knockdown => GameRules.AnimHashes.Hurt.Knockdown.GetFromKnockdownType(attack.KnockDown),
+                        FighterStanceState.Wakeup => GameRules.AnimHashes.Hurt.Knockdown.WakeUp,
+                        _ => GameRules.AnimHashes.Missing,
+                    };
+                }
 
                 PlayAnimation(animData);
                 Stun = result == AttackResult.CounterHit ?
@@ -151,15 +140,9 @@ public class PlayerStateMachine
 
                 if (playerDied)
                 {
-                    SetStanceState(StanceState.KnockedDownStomach);
+                    SetStanceState(FighterStanceState.Knockdown);
                     Stun = 120;
-                    //    HUDManager.Instance.EndGame(isLeftPlayer);
-                    //        PlayerManager.Instance.Players[0].StateMachine.Stun = 1000;
-                    //        PlayerManager.Instance.Players[0].StateMachine.SetCombatState(CombatState.HitStun);
-                    //        PlayerManager.Instance.Players[1].StateMachine.Stun = 1000;
-                    //        PlayerManager.Instance.Players[1].StateMachine.SetCombatState(CombatState.HitStun);
                 }
-
                 break;
             }
             case AttackResult.StandingBlocked or AttackResult.CrouchBlocked:
@@ -167,20 +150,18 @@ public class PlayerStateMachine
                 // Skip attacker
                 if (!isDefender) break;
 
-                OnStunned?.Invoke();
-                OnKnockbackTaken?.Invoke(attack.BlockKb); 
+                OnPlayerStunnedEvent?.Invoke();
+                ApplyPlayerKnockbackEvent?.Invoke(attack.BlockKb); 
 
                 PlayAnimation(result == AttackResult.StandingBlocked ?
-                    GlobalAnimHashes.Block.Standing :
-                    GlobalAnimHashes.Block.Crouching);
+                    GameRules.AnimHashes.Block.Standing :
+                    GameRules.AnimHashes.Block.Crouching);
                 Stun = attack.FrameData.BlockStun;
 
                 AudioManager.PlayBlockSFX();
-
                 break;
             }
-            default:
-                break;
+            default: break;
         }
 
         if (!isDefender)
@@ -197,7 +178,7 @@ public class PlayerStateMachine
                 result == AttackResult.StandingBlocked ||
                 result == AttackResult.CrouchBlocked;
 
-            SetCombatState(isBlockStun ? CombatState.BlockStun : CombatState.HitStun);
+            SetCombatState(isBlockStun ? FighterCombatState.BlockStun : FighterCombatState.HitStun);
         }
     }
 
@@ -209,9 +190,9 @@ public class PlayerStateMachine
     {
         // If player is no longer stunned this frame, recover
         if (Stun == 0 &&
-            (state.CombatState == CombatState.HitStun || state.CombatState == CombatState.BlockStun))
+            (state.CombatState == FighterCombatState.HitStun || state.CombatState == FighterCombatState.BlockStun))
         {
-            SetCombatState(CombatState.Idle);
+            SetCombatState(FighterCombatState.Idle);
         }
 
         Recovery = Mathf.Max(Recovery - 1, 0);
@@ -222,19 +203,13 @@ public class PlayerStateMachine
     /// </summary>
     public void TickUpdateAnimator()
     {
-        if ((state.StanceState == StanceState.KnockedDownBack || state.StanceState == StanceState.KnockedDownStomach)
-            && Stun == GlobalAnimHashes.Wakeup.Duration)
+        if (state.StanceState == FighterStanceState.Knockdown && Stun == GameRules.AnimHashes.Wakeup.Duration)
         {
-            AnimData animData = state.StanceState switch
-            {
-                StanceState.KnockedDownBack => GlobalAnimHashes.Wakeup.Back,
-                StanceState.KnockedDownStomach => GlobalAnimHashes.Wakeup.Stomach,
+            AnimData animData = GameRules.AnimHashes.Wakeup.GetFromKnockdownType(state.KnockdownType);
 
-                _ => GlobalAnimHashes.Missing,
-            };
-
-            // Mark the players stance as no longer knocked down
-            SetStanceState(StanceState.Wakeup);
+            // Remove knocked down state
+            SetStanceState(FighterStanceState.Wakeup);
+            SetKnockdownType(KnockDownType.None);
 
             PlayAnimation(animData);
         }
@@ -242,20 +217,20 @@ public class PlayerStateMachine
         {
             AnimData animData;
 
-            if (state.StanceState == StanceState.Crouching)
+            if (state.StanceState == FighterStanceState.Crouching)
             {
-                animData = GlobalAnimHashes.Movement.Crouching;
+                animData = GameRules.AnimHashes.Movement.Crouching;
             }
             else
             {
                 animData = state.MovementState switch
                 {
-                    MovementState.Idle => GlobalAnimHashes.Movement.Idle,
-                    MovementState.Retreating => GlobalAnimHashes.Movement.Retreat,
+                    FighterMovementState.Idle => GameRules.AnimHashes.Movement.Idle,
+                    FighterMovementState.Retreating => GameRules.AnimHashes.Movement.Retreat,
 
-                    MovementState.Pushing => GlobalAnimHashes.Movement.Push,
+                    FighterMovementState.Pushing => GameRules.AnimHashes.Movement.Push,
 
-                    _ => GlobalAnimHashes.Missing,
+                    _ => GameRules.AnimHashes.Missing,
                 };
             }
 
@@ -273,17 +248,22 @@ public class PlayerStateMachine
     }
 
     /// <summary>
-    /// Play animation by <paramref name="animHash"/> blend from previous animation for <paramref name="transitionFrames"/> ticks.
+    /// Play animation with <paramref name="animData"/> comfig.
     /// Skips if new animation is the same as current one.
     /// </summary>
     public void PlayAnimation(AnimData animData)
     {
-        if (!animData.AllowSelfInterrupt && currentAnimData.Hash == animData.Hash) return;
+        if (!animData.AllowSelfInterrupt && currentAnimData == animData) return;
 
 #if UNITY_EDITOR
-        if (animData.Hash == GlobalAnimHashes.Missing.Hash)
+        if (animData == GameRules.AnimHashes.Missing)
         {
             DebugLogger.LogWarning($"Animator: an empty animation was requested, skipping, '{animData.Name}'");
+            return;
+        }
+        if (!anim.HasState(0, animData.Hash))
+        {
+            DebugLogger.LogWarning($"Animation not found: '{animData.Name}'.");
             return;
         }
 #endif
@@ -291,13 +271,14 @@ public class PlayerStateMachine
         AnimData prevAnimData = currentAnimData;
         currentAnimData = animData;
 
-        if (animData.BlendIn == 0)
+        int blendFrames = math.min(prevAnimData.BlendOut, currentAnimData.BlendIn);
+        if (blendFrames == 0)
         {
             anim.PlayInFixedTime(animData.Hash);
         }
         else
         {
-            float blendTime = math.min(prevAnimData.BlendOut, currentAnimData.BlendIn) * GlobalGameData.TICK_TIME;
+            float blendTime = blendFrames * GlobalGameData.TICK_TIME;
             anim.CrossFadeInFixedTime(animData.Hash, blendTime);
         }
     }
@@ -315,9 +296,9 @@ public class PlayerStateMachine
 [System.Serializable]
 public struct StateDebugInfo
 {
-    [SerializeField, InspectorReadOnly] private StanceState stanceState;
-    [SerializeField, InspectorReadOnly] private MovementState movementState;
-    [SerializeField, InspectorReadOnly] CombatState combatState;
+    [SerializeField, InspectorReadOnly] private FighterStanceState stanceState;
+    [SerializeField, InspectorReadOnly] private FighterMovementState movementState;
+    [SerializeField, InspectorReadOnly] FighterCombatState combatState;
 
     [SerializeField, InspectorReadOnly] private int stun;
     [SerializeField, InspectorReadOnly] private int recovery;

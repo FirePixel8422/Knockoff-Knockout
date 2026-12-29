@@ -20,7 +20,7 @@ namespace Fire_Pixel.Utility
 #pragma warning restore UDR0002
 
         private const string POOL_CONFIGS_KEY = "ScheduleConfig";
-        private const bool ENABLE_DEBUG = true;
+        private const bool ENABLE_DEBUG = false;
 
 
         #region Initialization

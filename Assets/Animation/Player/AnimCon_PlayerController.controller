@@ -34,7 +34,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: DashForward
+  m_Name: Forward_Dash
   m_Speed: 1.25
   m_CycleOffset: 0
   m_Transitions: []
@@ -61,7 +61,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: CrouchingKnockDown
+  m_Name: Crouching_KD
   m_Speed: 2
   m_CycleOffset: 0
   m_Transitions: []
@@ -75,6 +75,33 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 3781017361136821679, guid: f56bd06238713cb4fbae175ea8d17357,
+    type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
+--- !u!1102 &-8196097935479831398
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Standing_Hurt_High
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions: []
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 3050214549130429321, guid: f56bd06238713cb4fbae175ea8d17357,
     type: 3}
   m_Tag: 
   m_SpeedParameter: 
@@ -166,12 +193,6 @@ AnimatorStateMachine:
     m_State: {fileID: -8768524920876615936}
     m_Position: {x: 740, y: 160, z: 0}
   - serializedVersion: 1
-    m_State: {fileID: -2160696305152222573}
-    m_Position: {x: 960, y: 100, z: 0}
-  - serializedVersion: 1
-    m_State: {fileID: -5644584971045550457}
-    m_Position: {x: 960, y: 160, z: 0}
-  - serializedVersion: 1
     m_State: {fileID: -7380417564719110017}
     m_Position: {x: 1120, y: -340, z: 0}
   - serializedVersion: 1
@@ -188,10 +209,10 @@ AnimatorStateMachine:
     m_Position: {x: 740, y: 360, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -2758149134681719207}
-    m_Position: {x: 300, y: -400, z: 0}
+    m_Position: {x: 300, y: -460, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -8700552566730492042}
-    m_Position: {x: 300, y: -340, z: 0}
+    m_Position: {x: 300, y: -400, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -2356876482050196259}
     m_Position: {x: 740, y: 420, z: 0}
@@ -209,16 +230,16 @@ AnimatorStateMachine:
     m_Position: {x: 520, y: -40, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 941666126488782361}
-    m_Position: {x: 520, y: -340, z: 0}
+    m_Position: {x: 520, y: -400, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 3765822769689884725}
     m_Position: {x: 960, y: -190, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 5868700246272285685}
-    m_Position: {x: 300, y: -460, z: 0}
+    m_Position: {x: 300, y: -520, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 932929599309865361}
-    m_Position: {x: 520, y: -400, z: 0}
+    m_Position: {x: 520, y: -460, z: 0}
   - serializedVersion: 1
     m_State: {fileID: -5990702319071802761}
     m_Position: {x: 740, y: -190, z: 0}
@@ -228,6 +249,12 @@ AnimatorStateMachine:
   - serializedVersion: 1
     m_State: {fileID: 2561311280576840338}
     m_Position: {x: 300, y: 480, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -8196097935479831398}
+    m_Position: {x: 300, y: -310, z: 0}
+  - serializedVersion: 1
+    m_State: {fileID: -732675539131246904}
+    m_Position: {x: 520, y: -310, z: 0}
   m_ChildStateMachines: []
   m_AnyStateTransitions: []
   m_EntryTransitions: []
@@ -245,7 +272,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: CrouchingHighHurt
+  m_Name: Crouching_Hurt_Mid
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -272,7 +299,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: KDStomachHurt
+  m_Name: KD_Hurt_Stomach
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -299,7 +326,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: StandingBlock
+  m_Name: Standing_Block
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -313,33 +340,6 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 826431638391172630, guid: f56bd06238713cb4fbae175ea8d17357, type: 3}
-  m_Tag: 
-  m_SpeedParameter: 
-  m_MirrorParameter: 
-  m_CycleOffsetParameter: 
-  m_TimeParameter: 
---- !u!1102 &-5644584971045550457
-AnimatorState:
-  serializedVersion: 6
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: SideStepUp
-  m_Speed: 1.25
-  m_CycleOffset: 0
-  m_Transitions: []
-  m_StateMachineBehaviours: []
-  m_Position: {x: 50, y: 50, z: 0}
-  m_IKOnFeet: 0
-  m_WriteDefaultValues: 1
-  m_Mirror: 0
-  m_SpeedParameterActive: 0
-  m_MirrorParameterActive: 0
-  m_CycleOffsetParameterActive: 0
-  m_TimeParameterActive: 0
-  m_Motion: {fileID: -7456316121924552442, guid: f56bd06238713cb4fbae175ea8d17357,
-    type: 3}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -378,7 +378,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: KDBackHurt
+  m_Name: KD_Hurt_Back
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -486,7 +486,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: StandingKnockDown
+  m_Name: Standing_KD
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -554,33 +554,6 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 808687424132352564, guid: f56bd06238713cb4fbae175ea8d17357, type: 3}
-  m_Tag: 
-  m_SpeedParameter: 
-  m_MirrorParameter: 
-  m_CycleOffsetParameter: 
-  m_TimeParameter: 
---- !u!1102 &-2160696305152222573
-AnimatorState:
-  serializedVersion: 6
-  m_ObjectHideFlags: 1
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: SideStepDown
-  m_Speed: 1.25
-  m_CycleOffset: 0
-  m_Transitions: []
-  m_StateMachineBehaviours: []
-  m_Position: {x: 50, y: 50, z: 0}
-  m_IKOnFeet: 0
-  m_WriteDefaultValues: 1
-  m_Mirror: 0
-  m_SpeedParameterActive: 0
-  m_MirrorParameterActive: 0
-  m_CycleOffsetParameterActive: 0
-  m_TimeParameterActive: 0
-  m_Motion: {fileID: -1252820687879711486, guid: f56bd06238713cb4fbae175ea8d17357,
-    type: 3}
   m_Tag: 
   m_SpeedParameter: 
   m_MirrorParameter: 
@@ -667,6 +640,33 @@ AnimatorState:
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
   m_TimeParameter: 
+--- !u!1102 &-732675539131246904
+AnimatorState:
+  serializedVersion: 6
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Crouching_Hurt_High
+  m_Speed: 1
+  m_CycleOffset: 0
+  m_Transitions: []
+  m_StateMachineBehaviours: []
+  m_Position: {x: 50, y: 50, z: 0}
+  m_IKOnFeet: 0
+  m_WriteDefaultValues: 1
+  m_Mirror: 0
+  m_SpeedParameterActive: 0
+  m_MirrorParameterActive: 0
+  m_CycleOffsetParameterActive: 0
+  m_TimeParameterActive: 0
+  m_Motion: {fileID: 8472509682766605072, guid: f56bd06238713cb4fbae175ea8d17357,
+    type: 3}
+  m_Tag: 
+  m_SpeedParameter: 
+  m_MirrorParameter: 
+  m_CycleOffsetParameter: 
+  m_TimeParameter: 
 --- !u!1102 &-446533000974878665
 AnimatorState:
   serializedVersion: 6
@@ -674,7 +674,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: StandingLowHurt
+  m_Name: Standing_Hurt_Low
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -701,7 +701,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: CrouchingLowHurt
+  m_Name: Crouching_Hurt_Low
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -777,7 +777,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: DashBack
+  m_Name: Back_Dash
   m_Speed: 1.25
   m_CycleOffset: 0
   m_Transitions: []
@@ -804,7 +804,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: WakeupBack
+  m_Name: Wakeup_Back
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -831,7 +831,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: WakeupStomach
+  m_Name: Wakeup_Stomach
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -884,7 +884,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: StandingHighHurt
+  m_Name: Standing_Hurt_Mid
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -1019,7 +1019,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: TeepKnockDown
+  m_Name: Teep_KD
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []
@@ -1073,7 +1073,7 @@ AnimatorState:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: CrouchingBlock
+  m_Name: Crouching_Block
   m_Speed: 1
   m_CycleOffset: 0
   m_Transitions: []

@@ -10,29 +10,28 @@ public struct AttackData
 #endif
 
     public FrameInput Input;
-    public StanceState Stance;
-    public AttackType Type;
+    public FighterStanceState Stance;
     public AttackLevel Level;
-    public AttackKnockDown KnockDown;
+    public KnockDownType KnockDown;
 
     [Header("Damage for hitting the move, hit/block knockback")]
     public float Damage;
     public float HitKb, BlockKb;
 
     public FrameData FrameData;
-
     public LungeData Lunge;
-    public HomingData Homing;
-
     public int[] HurtBoxIds;
 
     public EditorStringTransition[] StringTransitions;
-    [InspectorReadOnly] public int AttackId;
 
-    [Header(">>>Baked Data<<<")]
-    [InspectorReadOnly] public StringTransition[] BakedStringTransitions;
-    [InspectorReadOnly] public AnimData AttackAnimData;
-    [InspectorReadOnly] public AnimData OverrideHurtAnimData;
+    [field: SerializeField, InspectorReadOnly] public int AttackId { get; private set; }
+    public void SetAttackId(int id) => AttackId = id;
+
+    [field:Header(">>>Baked Data<<<")]
+    [field: SerializeField, InspectorReadOnly] public StringTransition[] BakedStringTransitions { get; private set; }
+    [field: SerializeField, InspectorReadOnly] public AnimData AnimData { get; private set; }
+    [field: SerializeField, InspectorReadOnly] public AnimData OverrideHurtAnimData { get; private set; }
+    public bool HasOverrideHurtAnimation => OverrideHurtAnimData.Hash != 0;
 
 
 #if UNITY_EDITOR
@@ -55,9 +54,9 @@ public struct AttackData
             BakedStringTransitions[i] = new StringTransition(targetMove.Value.AttackId);
         }
 
-        AttackAnimData = new AnimData(animData.name, true, animData.blendIn, animData.blendOut);
+        AnimData = new AnimData(animData.name, true, animData.blendOut, animData.blendOut);
         OverrideHurtAnimData = string.IsNullOrEmpty(overrideHurtAnimData.name) ? 
-            GlobalAnimHashes.Missing : 
+            GameRules.AnimHashes.Missing : 
             new AnimData(overrideHurtAnimData.name, true, overrideHurtAnimData.blendIn, overrideHurtAnimData.blendOut);
 
         normalAdvantages.AttackDuration = (FrameData.Startup + FrameData.Active + FrameData.Recovery).ToString();

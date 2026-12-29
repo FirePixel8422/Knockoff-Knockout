@@ -25,8 +25,7 @@ MonoBehaviour:
       AttackFlags: 1
       DirectionFlag: 0
     Stance: 0
-    Type: 0
-    Level: 2
+    Level: 1
     KnockDown: 0
     Damage: 8
     HitKb: 0.1
@@ -73,40 +72,6 @@ MonoBehaviour:
         x: 5
         y: 7
       TotalLunge: 0
-    Homing:
-      Curve:
-        _curve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 0
-            inSlope: 0
-            outSlope: 1
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 1
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        _sampleCount: 50
-        _bakedCurve: []
-        _minTime: 0
-        _maxTime: 0
-      Window:
-        x: 0
-        y: 0
-      TotalHoming: 0
     HurtBoxIds: 000000000100000002000000
     StringTransitions:
     - TargetMove: {fileID: 11400000, guid: 3ea569a664f04b34b9aaca01d8142247, type: 2}
@@ -116,21 +81,21 @@ MonoBehaviour:
         OnBlock: +6
         OnCounter: +16
         OnWhiff: -8
-    AttackId: 6
-    BakedStringTransitions:
+    <AttackId>k__BackingField: 0
+    <BakedStringTransitions>k__BackingField:
     - TargetMoveId: 1
-    AttackAnimData:
-      Hash: 1561758614
-      AllowSelfInterrupt: 1
-      BlendIn: 2
-      BlendOut: 5
-      Name: Jab
-    OverrideHurtAnimData:
-      Hash: 1058882117
-      AllowSelfInterrupt: 0
-      BlendIn: 0
-      BlendOut: 0
-      Name: Missing
+    <AnimData>k__BackingField:
+      <Name>k__BackingField: Jab
+      <Hash>k__BackingField: 1561758614
+      <AllowSelfInterrupt>k__BackingField: 1
+      <BlendIn>k__BackingField: 5
+      <BlendOut>k__BackingField: 5
+    <OverrideHurtAnimData>k__BackingField:
+      <Name>k__BackingField: Missing
+      <Hash>k__BackingField: 1058882117
+      <AllowSelfInterrupt>k__BackingField: 0
+      <BlendIn>k__BackingField: 0
+      <BlendOut>k__BackingField: 0
     normalAdvantages:
       AttackDuration: 24
       OnHit: +8

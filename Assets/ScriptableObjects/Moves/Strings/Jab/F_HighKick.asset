@@ -18,14 +18,13 @@ MonoBehaviour:
       blendIn: 3
       blendOut: 5
     overrideHurtAnimData:
-      name: TeepKnockDown
+      name: Teep_KD
       blendIn: 8
       blendOut: 5
     Input:
       AttackFlags: 8
       DirectionFlag: 0
     Stance: 0
-    Type: 0
     Level: 2
     KnockDown: 1
     Damage: 19
@@ -73,56 +72,22 @@ MonoBehaviour:
         x: 6
         y: 14
       TotalLunge: 0
-    Homing:
-      Curve:
-        _curve:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 0
-            inSlope: 0
-            outSlope: 1
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 1
-            inSlope: 1
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-        _sampleCount: 50
-        _bakedCurve: []
-        _minTime: 0
-        _maxTime: 0
-      Window:
-        x: 0
-        y: 0
-      TotalHoming: 0
     HurtBoxIds: 000000000700000008000000
     StringTransitions: []
-    AttackId: 5
-    BakedStringTransitions: []
-    AttackAnimData:
-      Hash: -1570462898
-      AllowSelfInterrupt: 1
-      BlendIn: 3
-      BlendOut: 5
-      Name: HighKick
-    OverrideHurtAnimData:
-      Hash: -1204848783
-      AllowSelfInterrupt: 1
-      BlendIn: 8
-      BlendOut: 5
-      Name: TeepKnockDown
+    <AttackId>k__BackingField: 5
+    <BakedStringTransitions>k__BackingField: []
+    <AnimData>k__BackingField:
+      <Name>k__BackingField: HighKick
+      <Hash>k__BackingField: -1570462898
+      <AllowSelfInterrupt>k__BackingField: 1
+      <BlendIn>k__BackingField: 5
+      <BlendOut>k__BackingField: 5
+    <OverrideHurtAnimData>k__BackingField:
+      <Name>k__BackingField: Teep_KD
+      <Hash>k__BackingField: 771665496
+      <AllowSelfInterrupt>k__BackingField: 1
+      <BlendIn>k__BackingField: 8
+      <BlendOut>k__BackingField: 5
     normalAdvantages:
       AttackDuration: 42
       OnHit: +30

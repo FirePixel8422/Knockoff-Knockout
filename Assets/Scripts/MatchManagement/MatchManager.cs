@@ -1,7 +1,6 @@
 ﻿using System;
 using UnityEngine;
 
-
 public class MatchManager : MonoBehaviour
 {
     public static MatchManager Instance { get; private set; }

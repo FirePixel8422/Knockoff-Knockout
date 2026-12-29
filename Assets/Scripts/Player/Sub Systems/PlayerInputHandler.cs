@@ -10,13 +10,13 @@ public class PlayerInputHandler
     [SerializeField, InspectorReadOnly] private AttackData[] stringSet;
     [SerializeField, InspectorReadOnly] private InputBufferHandler bufferHandler;
 
-    private readonly bool isLeftPlayer;
+    private readonly byte playerId;
 
-    public PlayerInputHandler(AttackData[] moveSet, AttackData[] stringSet, bool isLeftPlayer)
+    public PlayerInputHandler(AttackData[] moveSet, AttackData[] stringSet, byte playerId)
     {
         this.moveSet = moveSet;
         this.stringSet = stringSet;
-        this.isLeftPlayer = isLeftPlayer;
+        this.playerId = playerId;
 
         bufferHandler = new InputBufferHandler();
     }
@@ -102,7 +102,7 @@ public class PlayerInputHandler
         int moveSetLength = moveSet.Length;
         for (int i = 0; i < moveSetLength; i++)
         {
-            attackStrength = bufferHandler.TestAttack(moveSet[i].Input, isLeftPlayer);
+            attackStrength = bufferHandler.TestAttack(moveSet[i].Input, playerId);
 
             if (attackStrength <= bestAttackStrength)
                 continue;
@@ -133,7 +133,7 @@ public class PlayerInputHandler
         {
             int stringAttackId = stringOptions[i].TargetMoveId;
 
-            attackStrength = bufferHandler.TestAttack(stringSet[stringAttackId].Input, isLeftPlayer);
+            attackStrength = bufferHandler.TestAttack(stringSet[stringAttackId].Input, playerId);
 
             if (attackStrength <= bestAttackStrength)
                 continue;
@@ -235,8 +235,10 @@ public class InputBufferHandler
     /// <summary>
     /// Check if attack input '<paramref name="targetInput"/>' is in the input buffer. If so, return 
     /// </summary>
-    public int TestAttack(FrameInput targetInput, bool isLeftPlayer)
+    public int TestAttack(FrameInput targetInput, byte playerId)
     {
+        bool isLeftPlayer = CameraManager.Instance.IsLeftPlayer(playerId);
+
         int moveStrength = 0;
         int bufferIndex = index;
         bufferIndex.DecrementSmart(GlobalGameData.INPUT_BUFFER_SIZE);
@@ -304,8 +306,7 @@ public class InputBufferHandler
                 (current == DirectionInput.Left || current == DirectionInput.Right) &&
                 current != prev;
 
-            if (!isPress)
-                continue;
+            if (!isPress) continue;
 
             if (firstTap == DirectionInput.Neutral)
             {

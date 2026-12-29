@@ -5,14 +5,13 @@
 /// </summary>
 public class PlayerController : MonoBehaviour
 {
+    [field: SerializeField] public PlayerDataSO PlayerDataSO { get; private set; }
     [field: SerializeField] public PlayerController Opponent { get; private set; }
-    [field: SerializeField] public bool IsLeftPlayer { get; private set; }
 
     [field: SerializeField] public PlayerStateMachine StateMachine { get; private set; }
     [field: SerializeField] public PlayerInputHandler InputHandler { get; private set; }
 
     [field: SerializeField] public PlayerColliderHandler ColliderHandler { get; private set; }
-    [field: SerializeField] public PlayerHealthHandler HealthHandler { get; private set; }
 
     [field: SerializeField] public PlayerMovementHandler MovementHandler { get; private set; }
     [field: SerializeField] public PlayerAttackHandler AttackHandler { get; private set; }
@@ -49,13 +48,14 @@ public class PlayerController : MonoBehaviour
 
     public void Init(AttackData[] moveSet, AttackData[] stringSet)
     {
-        StateMachine = new PlayerStateMachine(transform, IsLeftPlayer);
-        InputHandler = new PlayerInputHandler(moveSet, stringSet, IsLeftPlayer);
+        PlayerDataSO.SetHealth(GameRules.CombatSettings.Fighter.StartHealth);
+
+        StateMachine = new PlayerStateMachine(PlayerDataSO, transform.GetComponent<Animator>());
+        InputHandler = new PlayerInputHandler(moveSet, stringSet, PlayerDataSO.PlayerId);
 
         ColliderHandler = new PlayerColliderHandler(transform);
-        HealthHandler = new PlayerHealthHandler(ref StateMachine.OnDamageTaken, IsLeftPlayer);
 
-        MovementHandler = new PlayerMovementHandler(StateMachine, InputHandler, transform, IsLeftPlayer);
+        MovementHandler = new PlayerMovementHandler(StateMachine, InputHandler, transform, PlayerDataSO.PlayerId);
         AttackHandler = new PlayerAttackHandler(StateMachine, InputHandler, ColliderHandler, MovementHandler);
 
         ParticleHandler.Init(ref StateMachine.OnAttackConnected);
@@ -69,12 +69,6 @@ public class PlayerController : MonoBehaviour
     public void Dispose()
     {
         StateMachine.Dispose();
-        HealthHandler.Dispose();
-    }
-
-    public void OnUpdate(float deltaTime)
-    {
-        MovementHandler.OnUpdate(deltaTime);
     }
 
     public void PreTickUpdate()
@@ -93,21 +87,25 @@ public class PlayerController : MonoBehaviour
         // TickUpdate attack (updating a seq or reading the input buffer for a new attack)
         AttackHandler.TickUpdateAttackInput(StateMachine.IsInCombatLock);
 
-        bool wasInActionRecovery = StateMachine.State.CombatState == CombatState.Recovering;
+        bool wasInActionRecovery = StateMachine.State.CombatState == FighterCombatState.Recovering;
 
         // TickUpdate any active movement action and read movement input IF player wont be actionlocked next frame
         // If IsActionLocked, return
-        if (wasInActionRecovery || StateMachine.IsInCombatLock) return;
-
-        MovementHandler.TickUpdateMoveInput();
+        if (!wasInActionRecovery && !StateMachine.IsInCombatLock)
+        {
+            MovementHandler.TickUpdateMoveInput();
+        }
+        MovementHandler.ApplyMovement();
     }
 
     public void TickUpdate(out bool activeAttackConnected)
     {
-        activeAttackConnected = false;
-
         // If player is not in the attack active state, return
-        if (!StateMachine.IsAttackActive) return;
+        if (!StateMachine.IsAttackActive)
+        {
+            activeAttackConnected = false;
+            return;
+        }
 
         // Check if a possible active attack hit the opponent. (attackers perspective)
         activeAttackConnected = AttackHandler.CheckAttackIntersection(Opponent);
@@ -118,7 +116,7 @@ public class PlayerController : MonoBehaviour
         if (activeAttackConnected)
         {
             AttackData activeAttack = AttackHandler.ActiveAttack;
-            AttackResult attackResult = Opponent.AttackHandler.GetInboundAttackResult(activeAttack.Level, activeAttack.KnockDown != AttackKnockDown.None);
+            AttackResult attackResult = Opponent.AttackHandler.GetInboundAttackResult(activeAttack.Level, activeAttack.KnockDown != KnockDownType.None);
 
             AttackHandler.OnActiveAttackConnected();
 

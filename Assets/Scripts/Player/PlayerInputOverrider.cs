@@ -11,13 +11,13 @@ public class PlayerInputOverrider : MonoBehaviour
     [SerializeField, InspectorReadOnly] private FrameInput cRawInput;
 
     [SerializeField, InspectorReadOnly] private PlayerInputRouter playerInputRouter;
-    private bool isLeftPlayer;
+    private byte playerId;
 
 
     private void Awake() 
     {
         playerInputRouter = GetComponent<PlayerInputRouter>();
-        isLeftPlayer = GetComponent<PlayerController>().IsLeftPlayer;
+        playerId = GetComponent<PlayerController>().PlayerDataSO.PlayerId;
     }
     private void OnValidate()
     {
@@ -88,7 +88,7 @@ public class PlayerInputOverrider : MonoBehaviour
     }
     private void SendInput(FrameInput input)
     {
-        bool invert = isLeftPlayer != recordingSO.IsLeftPlayer;
+        bool invert = playerId != recordingSO.PlayerId;
 
         Vector3 dir = input.DirectionFlag switch
         {

@@ -1,6 +1,5 @@
 using UnityEngine;
 
-
 public class CameraManager : MonoBehaviour
 {
     public static CameraManager Instance { get; private set; }
@@ -9,7 +8,7 @@ public class CameraManager : MonoBehaviour
     private PlayerMovementHandler[] playerMoveHandlers;
     public Vector3 GetPlayerCenter() => (playerMoveHandlers[0].CurrentTransformPos + playerMoveHandlers[1].CurrentTransformPos) * 0.5f;
     public float GetPlayerSpacing() => Vector3.Distance(playerMoveHandlers[0].CurrentTransformPos, playerMoveHandlers[1].CurrentTransformPos);
-
+    public bool IsLeftPlayer(byte playerId) => playerMoveHandlers[playerId].CurrentTransformPos.x < playerMoveHandlers[1 - playerId].CurrentTransformPos.x;
 
     [SerializeField] private Transform viewCenterTransform;
     [SerializeField] private float cameraPosLerpSpeed;
@@ -104,7 +103,7 @@ public class CameraManager : MonoBehaviour
     /// <summary>
     /// Modify <paramref name="currentPosition"/> to respect arena walls, player walls and stay in camera view
     /// </summary>
-    public Vector3 ClampMovementToCameraBounds(Vector3 currentPosition, Vector3 addedMovement, bool isLeftPlayer)
+    public Vector3 ClampMovementToCameraBounds(Vector3 currentPosition, Vector3 addedMovement, byte playerId)
     {
         Vector3 center = GetPlayerCenter();
         Vector3 targetPosition = currentPosition + addedMovement;
@@ -134,7 +133,7 @@ public class CameraManager : MonoBehaviour
         }
 
         // Player walls (Keeps the players from moving through eachother)
-        Vector3 opponentPos = playerMoveHandlers[isLeftPlayer ? 1 : 0].CurrentTransformPos;
+        Vector3 opponentPos = playerMoveHandlers[1 - playerId].CurrentTransformPos;
         opponentPos.y = targetPosition.y;
 
         Vector3 delta = targetPosition - opponentPos;

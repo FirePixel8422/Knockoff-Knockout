@@ -1,15 +1,14 @@
 ﻿
-
-
 /// <summary>
 /// Struct containing fighter state info. <see cref="MovementState"/> and <see cref="CombatState"/>.
 /// </summary>
 [System.Serializable]
 public struct FighterState
 {
-    public StanceState StanceState;
-    public MovementState MovementState;
-    public CombatState CombatState;
+    public FighterStanceState StanceState;
+    public KnockDownType KnockdownType;
+    public FighterMovementState MovementState;
+    public FighterCombatState CombatState;
 
 
     /// <summary>
@@ -19,7 +18,7 @@ public struct FighterState
     {
         // Defender can block if they are moving backwards or idle + they are not doing an attack or are in blockstun
         return
-            (MovementState == MovementState.Idle || MovementState == MovementState.Retreating) &&
-            (CombatState == CombatState.Idle || CombatState == CombatState.BlockStun);
+            (MovementState == FighterMovementState.Idle || MovementState == FighterMovementState.Retreating) &&
+            (CombatState == FighterCombatState.Idle || CombatState == FighterCombatState.BlockStun);
     }
 }

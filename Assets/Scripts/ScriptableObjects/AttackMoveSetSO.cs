@@ -42,7 +42,7 @@ public class AttackMoveSetSO : ScriptableObject
         int i3 = 0;
         foreach (AttackSO attack in stringMoves)
         {
-            attack.Value.AttackId = i3;
+            attack.Value.SetAttackId(i3);
 
             stringSet[i3] = attack.Value;
             i3 += 1;

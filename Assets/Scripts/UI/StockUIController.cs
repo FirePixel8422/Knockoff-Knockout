@@ -10,7 +10,7 @@ public class StockUIController
 
     [SerializeField, InspectorReadOnly] private int cStocks;
 
-    public bool WillWin => cStocks == (TOTAL_STOCKS - 1);
+    public bool IsOnLastStock => cStocks == (TOTAL_STOCKS - 1);
 
     private const int TOTAL_STOCKS = 3;
 

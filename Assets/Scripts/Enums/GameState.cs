@@ -1,6 +1,4 @@
 ﻿
-
-
 public enum GameState : byte
 {
     PreGame,

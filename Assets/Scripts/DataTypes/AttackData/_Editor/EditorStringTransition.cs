@@ -1,5 +1,4 @@
-﻿using Fire_Pixel.Utility;
-using UnityEngine;
+﻿using UnityEngine;
 
 [System.Serializable]
 public struct EditorStringTransition

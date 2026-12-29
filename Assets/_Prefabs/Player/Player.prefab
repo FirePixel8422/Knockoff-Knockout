@@ -2984,9 +2984,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ebcd271199a54b4c9c844e52d4d65a5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  opponent: {fileID: 0}
-  isLeftPlayer: 1
-  stateMachine:
+  <Opponent>k__BackingField: {fileID: 0}
+  <IsLeftPlayer>k__BackingField: 0
+  <StateMachine>k__BackingField:
     state:
       StanceState: 0
       MovementState: 0
@@ -3003,33 +3003,73 @@ MonoBehaviour:
       BlendIn: 0
       BlendOut: 0
       Name: 
-    doDebugMode: 1
+    doDebugMode: 0
     stateHistory: []
-  inputHandler:
+  <InputHandler>k__BackingField:
     moveSet: []
     stringSet: []
     bufferHandler:
-      inputBuffer: []
+      inputBuffer:
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
+      - AttackFlags: 0
+        DirectionFlag: 0
       cRawInput:
         AttackFlags: 0
         DirectionFlag: 0
-  healthHandler:
+  <HealthHandler>k__BackingField:
     health: 0
     isLeftPlayer: 0
     isInvulnerable: 0
-  movementHandler:
+  <MovementHandler>k__BackingField:
     positionState:
       Current: {x: 0, y: 0, z: 0}
       Target: {x: 0, y: 0, z: 0}
     rotationState:
       Current: {x: 0, y: 0, z: 0, w: 0}
       Target: {x: 0, y: 0, z: 0, w: 0}
-  particleHandler:
+  <ParticleHandler>k__BackingField:
     blockParticle: {fileID: 3303879097378830774}
     highHurtParticle: {fileID: 3528528915892973427}
     lowHurtParticle: {fileID: 3437562293156837975}
-  inputRouter: {fileID: 0}
-  inputOverrider: {fileID: 0}
+  <InputRouter>k__BackingField: {fileID: 0}
+  <InputOverrider>k__BackingField: {fileID: 0}
   drawHitBoxGizmos: 0
   drawHurtBoxGizmos: 0
 --- !u!95 &7838189496623482593

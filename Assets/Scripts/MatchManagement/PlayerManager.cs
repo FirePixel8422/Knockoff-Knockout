@@ -55,7 +55,6 @@ public class PlayerManager : FrameTickUpdateMB
         }
     }
 
-
     public void ResetPlayers()
     {
         CameraManager.Instance.ResetTransform();
@@ -146,11 +145,6 @@ public class PlayerManager : FrameTickUpdateMB
         if (MatchManager.Instance.IsGamePaused) return;
 
         float deltaTime = Time.deltaTime;
-
-        for (int i = 0; i < GlobalGameData.MAX_PLAYERS; i++)
-        {
-            Players[i].OnUpdate(deltaTime);
-        }
 
         // Update systems after Players.
         HUDManager.Instance.UpdateUI(deltaTime);

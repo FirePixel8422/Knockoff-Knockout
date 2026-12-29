@@ -45,3 +45,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DataInitializer
   combatSettingsSO: {fileID: 11400000, guid: 2a52c0d93c0459e42aa75416331906d1, type: 2}
+  animHashesSO: {fileID: 11400000, guid: 4d44075deea2e754e9de0e92bf5bb3e9, type: 2}

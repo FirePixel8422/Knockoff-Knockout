@@ -10,8 +10,8 @@ public class PlayerAttackHandler
     private readonly PlayerColliderHandler colliderHandler;
     private readonly PlayerMovementHandler movementHandler;
 
-    private ActionSequenceTimeline<CombatState> sequenceTimeline;
-    private StateSequence<CombatState> attackSequence;
+    private ActionSequenceTimeline<FighterCombatState> sequenceTimeline;
+    private StateSequence<FighterCombatState> attackSequence;
 
     public AttackData ActiveAttack { get; private set; }
 
@@ -22,14 +22,14 @@ public class PlayerAttackHandler
         this.colliderHandler = colliderHandler;
         this.movementHandler = movementHandler;
 
-        sequenceTimeline = new ActionSequenceTimeline<CombatState>(new ((CombatState.Idle, 0)));
-        attackSequence = new StateSequence<CombatState>(
-            (CombatState.ActionStartup, 0),
-            (CombatState.AttackActive, 0),
-            (CombatState.Recovering, 0),
-            (CombatState.Idle, 0));
+        sequenceTimeline = new ActionSequenceTimeline<FighterCombatState>(new((FighterCombatState.Idle, 0)));
+        attackSequence = new StateSequence<FighterCombatState>(
+            (FighterCombatState.ActionStartup, 0),
+            (FighterCombatState.AttackActive, 0),
+            (FighterCombatState.Recovering, 0),
+            (FighterCombatState.Idle, 0));
 
-        stateMachine.OnStunned += OnStunned;
+        stateMachine.OnPlayerStunnedEvent += OnStunned;
     }
     private PlayerAttackHandler() { }
 
@@ -68,14 +68,13 @@ public class PlayerAttackHandler
     {
         FighterState defenderState = stateMachine.State;
 
-        // If defender is knocked down, they dodge highs but lose to mids and highs
-        if (defenderState.StanceState == StanceState.KnockedDownStomach ||
-            defenderState.StanceState == StanceState.KnockedDownBack ||
-            defenderState.StanceState == StanceState.Wakeup)
+        // If defender is knocked down, they can only be hit by lows
+        if (defenderState.StanceState == FighterStanceState.Knockdown ||
+            defenderState.StanceState == FighterStanceState.Wakeup)
         {
             return attackLevel switch
             {
-                AttackLevel.High or AttackLevel.Mid =>
+                AttackLevel.Overhead or AttackLevel.Mid =>
                     AttackResult.Missed,
 
                 _ => doesKnockDown ?
@@ -84,10 +83,10 @@ public class PlayerAttackHandler
             };
         }
 
-        // If defender cant block or the incoming attack is unblockable, the defender gets hit OR interrupted
+        // If defender cant block or the incoming attack is unblockable, the defender gets hit or counterhit
         if ((defenderState.CanBlock() == false) || attackLevel == AttackLevel.Unblockable)
         {
-            if (attackLevel == AttackLevel.High && stateMachine.State.StanceState == StanceState.Crouching)
+            if (attackLevel == AttackLevel.Overhead && stateMachine.State.StanceState == FighterStanceState.Crouching)
             {
                 return AttackResult.Missed;
             }
@@ -95,7 +94,7 @@ public class PlayerAttackHandler
             {
                 return AttackResult.KnockDown;
             }
-            if (defenderState.CombatState == CombatState.ActionStartup)
+            if (defenderState.CombatState == FighterCombatState.ActionStartup)
             {
                 return AttackResult.CounterHit;
             }
@@ -103,15 +102,12 @@ public class PlayerAttackHandler
         }
 
         // If defender is crouching, they blocks lows, dodge highs but lose to mids
-        if (defenderState.StanceState == StanceState.Crouching)
+        if (defenderState.StanceState == FighterStanceState.Crouching)
         {
             return attackLevel switch
             {
-                AttackLevel.Low =>
+                AttackLevel.Low or AttackLevel.Mid =>
                     AttackResult.CrouchBlocked,
-
-                AttackLevel.High =>
-                    AttackResult.Missed,
 
                 _ => doesKnockDown ?
                     AttackResult.KnockDown :
@@ -119,15 +115,15 @@ public class PlayerAttackHandler
             };
         }
         // If defender is standing
-        if (defenderState.StanceState == StanceState.Standing)
+        if (defenderState.StanceState == FighterStanceState.Standing)
         {
             return defenderState.MovementState switch
             {
                 // If defender is standing still or walking backwards, they blocks mids and highs and lose to lows
-                MovementState.Idle or MovementState.Retreating =>
+                FighterMovementState.Idle or FighterMovementState.Retreating =>
                     attackLevel switch
                     {
-                        AttackLevel.Mid or AttackLevel.High =>
+                        AttackLevel.Mid or AttackLevel.Overhead =>
                             AttackResult.StandingBlocked,
 
                         _ => doesKnockDown ?
@@ -181,33 +177,22 @@ public class PlayerAttackHandler
     private void UpdateActiveAttackAction()
     {
         // Tick update attack sequence and update colliders based on state changes
-        if (sequenceTimeline.TickUpdateState(out CombatState newState, out int elapsedSequenceTicks))
+        if (sequenceTimeline.TickUpdateState(out FighterCombatState newState, out int elapsedSequenceTicks))
         {
             stateMachine.SetCombatState(newState);
 
-            if (newState == CombatState.AttackActive)
+            if (newState == FighterCombatState.AttackActive)
             {
                 colliderHandler.EnableTargetHurtBoxes(ActiveAttack.HurtBoxIds);
-
-                switch (ActiveAttack.Type)
-                {
-                    case AttackType.Punch:
-                        AudioManager.PlayPunchSFX();
-                        break;
-
-                    case AttackType.Kick:
-                        AudioManager.PlayKickSFX();
-                        break;
-                }
             }
-            else if (newState == CombatState.Recovering)
+            else if (newState == FighterCombatState.Recovering)
             {
                 colliderHandler.DisableAllHurtBoxes();
             }
         }
 
         // Dont count attack active frames towards total elapsed ticks for attack seqeunces
-        if (sequenceTimeline.CurrentState == CombatState.AttackActive)
+        if (sequenceTimeline.CurrentState == FighterCombatState.AttackActive)
         {
             sequenceTimeline.ElapsedTicks -= 1;
         }
@@ -234,19 +219,19 @@ public class PlayerAttackHandler
     {
         ActiveAttack = targetAttack;
 
-        stateMachine.PlayAnimation(targetAttack.AttackAnimData);
+        stateMachine.PlayAnimation(targetAttack.AnimData);
 
-        stateMachine.SetCombatState(CombatState.ActionStartup);
+        stateMachine.SetCombatState(FighterCombatState.ActionStartup);
         stateMachine.SetStanceState(targetAttack.Stance);
 
         movementHandler.DoAttackRealignment();
 
-        attackSequence.Sequence[0] = (CombatState.ActionStartup, targetAttack.FrameData.Startup);
-        attackSequence.Sequence[1] = (CombatState.AttackActive, targetAttack.FrameData.Active);
-        attackSequence.Sequence[2] = (CombatState.Recovering, targetAttack.FrameData.Recovery);
+        attackSequence.Sequence[0] = (FighterCombatState.ActionStartup, targetAttack.FrameData.Startup);
+        attackSequence.Sequence[1] = (FighterCombatState.AttackActive, targetAttack.FrameData.Active);
+        attackSequence.Sequence[2] = (FighterCombatState.Recovering, targetAttack.FrameData.Recovery);
         //attackSequence.Sequence[3] = (CombatState.Idle, 0);
 
-        sequenceTimeline = new ActionSequenceTimeline<CombatState>(attackSequence);
+        sequenceTimeline = new ActionSequenceTimeline<FighterCombatState>(attackSequence);
         movementHandler.OnAttackStart();
     }
 

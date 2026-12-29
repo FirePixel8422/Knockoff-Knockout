@@ -1,6 +1,4 @@
-﻿#if UNITY_EDITOR
-using Fire_Pixel.Utility;
-
+﻿
 [System.Serializable]
 public struct AdvantageInfoContainer
 {
@@ -10,4 +8,3 @@ public struct AdvantageInfoContainer
     [InspectorReadOnly] public string OnCounter;
     [InspectorReadOnly] public string OnWhiff;
 }
-#endif

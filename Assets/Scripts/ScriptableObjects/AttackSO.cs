@@ -1,7 +1,5 @@
 using UnityEngine;
 
-
-
 [CreateAssetMenu(fileName = "New Move", menuName = "ScriptableObjects/Combat/Attack", order = -1003)]
 public class AttackSO : ScriptableObject
 {

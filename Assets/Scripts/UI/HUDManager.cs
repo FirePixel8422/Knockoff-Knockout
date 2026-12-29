@@ -1,18 +1,15 @@
 using Fire_Pixel.Utility;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
-
-/// <summary>
-/// MB class responsible for updating the HUD/UI of the game
-/// </summary>
+/// <summary>MB class responsible for updating the HUD/UI of the game</summary>
 public class HUDManager : MonoBehaviour
 {
     public static HUDManager Instance { get; private set; }
 
 
     [SerializeField] private PlayerUIModule[] modules;
+    [SerializeField, InlineSO] private PlayerDataSO[] playerHealthSOs;
 
     [SerializeField] private TextMeshProUGUI stockWonText;
     [SerializeField] private Animator stockWonAnim;
@@ -29,19 +26,16 @@ public class HUDManager : MonoBehaviour
         {
             FighterSettings fighterSettings = GameRules.CombatSettings.Fighter;
 
-            PlayerController targetPlayer;
-            PlayerUIModule targetUIModule;
-
             ResetHUD();
 
             for (int i = 0; i < GlobalGameData.MAX_PLAYERS; i++)
             {
-                targetPlayer = PlayerManager.Instance.Players[i];
-                targetUIModule = modules[i];
+                PlayerUIModule targetUIModule = modules[i];
+                PlayerDataSO playerHealth = playerHealthSOs[i];
 
                 targetUIModule.HealthBar.Init(fighterSettings.StartHealth);
-                targetPlayer.HealthHandler.OnHealthChanged += targetUIModule.HealthBar.OnHealthChanged;
-                targetPlayer.HealthHandler.OnFighterDied += AddStock;
+                playerHealth.OnHealthChanged += targetUIModule.HealthBar.OnHealthChanged;
+                playerHealth.OnFighterDied += AddStock;
             }
         };
     }
@@ -64,27 +58,27 @@ public class HUDManager : MonoBehaviour
         }
     }
 
-    public void AddStock(bool isLeftPlayer)
+    public void AddStock(byte playerId)
     {
         if (MatchManager.Instance.GameState == GameState.PreGame || MatchManager.Instance.IsMatchRestarting) return;
 
-        if (modules[isLeftPlayer ? 1 : 0].Stocks.WillWin)
+        if (modules[playerId].Stocks.IsOnLastStock)
         {
-            EndGame(isLeftPlayer);
+            EndGame(playerId);
 
-            modules[isLeftPlayer ? 1 : 0].Stocks.AddStock();
+            modules[playerId].Stocks.AddStock();
             return;
         }
 
-        stockWonText.text = isLeftPlayer ? "Blue Won a Stock" : "Red Won a Stock";
+        stockWonText.text = playerId == 0 ? "Blue Won a Stock" : "Red Won a Stock";
         stockWonAnim.CrossFadeInFixedTime("ScaleInPopup", 0);
 
-        modules[isLeftPlayer ? 1 : 0].Stocks.AddStock();
+        modules[playerId].Stocks.AddStock();
     }
 
-    public void EndGame(bool isLeftPlayer)
+    public void EndGame(byte playerId)
     {
-        matchWonText.text = isLeftPlayer ? "Blue Won the Match" : "Red Won the Match";
+        matchWonText.text = playerId == 0 ? "Blue Won the Match" : "Red Won the Match";
         matchWonAnim.CrossFadeInFixedTime("ScaleInPopupLong", 0);
 
         this.Schedule(MatchManager.Instance.StartMatch, 3);
